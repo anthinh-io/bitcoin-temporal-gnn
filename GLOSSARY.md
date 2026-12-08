@@ -16,6 +16,10 @@ _Avoid_: Rating, transaction
 A synthetic edge between two users who have never rated each other, inserted into the test part of the stream. Injected anomalies are the ground truth for evaluation, because Bitcoin OTC/Alpha has no anomaly labels.
 _Avoid_: Fake rating, negative sample
 
+**Negative sample**:
+A non-existent edge that the model generates for itself during training, by swapping one endpoint of a real edge, to learn what normal edges are not. Negative samples are a training device and are never used as ground truth.
+_Avoid_: Injected anomaly, fake edge
+
 **Edge anomaly**:
 An edge that does not fit the evolving structure of the graph. Edge anomalies are the primary detection target.
 _Avoid_: Fraud, outlier edge, anomalous rating

@@ -1,0 +1,2 @@
+# Bash script run by Git Bash/Linux: CRLF breaks it ($'\r': command not found)
+tools/colab-cli/colab text eol=lf

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+image="${COLAB_CLI_IMAGE:-colab-cli}"
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+rel="$(realpath --relative-to="$root" "$PWD")"
+case "$rel" in
+  ..*) echo "colab: run from inside the repo (container only sees the repo)" >&2; exit 2 ;;
+esac
+
+host_root="$root"
+if command -v cygpath >/dev/null 2>&1; then host_root="$(cygpath -w "$root")"; fi
+
+tty_flags=(-i)
+if [ -t 0 ] && [ -t 1 ]; then tty_flags=(-it); fi
+
+# Stop Git Bash from rewriting /workspace, /content, ... into Windows paths.
+export MSYS_NO_PATHCONV=1
+exec docker run --rm "${tty_flags[@]}" \
+  -v "${host_root}:/workspace" -w "/workspace/${rel}" \
+  -v colab-cli-keyring:/root/.local/share/python_keyring \
+  -v colab-cli-config:/root/.config/colab-cli \
+  "$image" "$@"

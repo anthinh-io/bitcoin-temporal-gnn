@@ -231,3 +231,6 @@ __marimo__/
 # Notebook data and colab exec outputs
 data/
 *_output.ipynb
+
+# Local grid results (Drive on Colab)
+results/

@@ -18,6 +18,17 @@ Ghi chú này là nguồn cho phần NetWalk trong báo cáo `docs/attention-tem
 | Phát hiện bất thường bằng phân cụm. | "a clustering-based technique is employed to incrementally and dynamically detect network anomalies" | 2672 |
 | Anomaly score là khoảng cách tới tâm cụm gần nhất. | "The anomaly score for each point is reported as its closest distance to any cluster centers." | 2677 |
 
+## Kiến trúc và các bước
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Sinh các bước đi ngẫu nhiên có độ dài cố định từ mỗi node. | "a collection of l-hop walks starting from vertex"; Bảng 1: "number of network walks per vertex" | 2674 |
+| Biểu diễn Edge là tích từng phần tử của biểu diễn hai node. | "we use the Hadamard operator which has shown good performance in edge encoding" | 2676 |
+| Giữ cho mỗi node một danh sách nhỏ các node lân cận được chọn ngẫu nhiên. | "we design a reservoir-based algorithm to maintain a compact record which consists of a set of "neighbors" for each vertex, and the walks are updated based on the reservoir for each vertex" | 2676 |
+| Không phải lưu toàn bộ mạng. | "does not require to store the entire network" | 2674 |
+| Khi có Edge mới, sinh thêm các bước đi có chứa Edge đó và huấn luyện tiếp. | "We will then continue to train the model with the updated network walk set in a warm-start fashion." | 2677 |
+| Tâm cụm được cập nhật khi có Edge mới. | "When new edges stream in, we need to update cluster centers accordingly." | 2677 |
+
 ## Vai trò trong cách đánh giá
 
 | Khẳng định | Trích nguyên văn | Trang |

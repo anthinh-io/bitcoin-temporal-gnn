@@ -17,6 +17,16 @@ Ghi chú này là nguồn cho phần EvolveGCN trong báo cáo `docs/attention-t
 | Trọng tâm là bản thân mô hình, không phải biểu diễn node, nên node được phép thay đổi. | "This approach effectively performs model adaptation, which focuses on the model itself rather than the node embeddings. Hence, change of nodes poses no restriction." | 2 |
 | Ba bài toán: dự đoán liên kết, phân loại cạnh, phân loại node. | "We evaluate the proposed approach on tasks including link prediction, edge classification, and node classification." | 1 |
 
+## Kiến trúc và các bước
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Mỗi bước thời gian có một GCN, nối với nhau qua RNN trên trọng số của từng lớp. | "each time step contains one GCN indexed by time"; Hình 1 | 3 |
+| Mỗi lớp: cập nhật ma trận trọng số trước, rồi tích chập bằng ma trận mới. | Mã giả EGCU-H và EGCU-O: dòng 2 tính trọng số của bước t từ bước t − 1, dòng 3 gọi GCONV | 4 |
+| EvolveGCN-H: trọng số là trạng thái ẩn của GRU, đầu vào là biểu diễn node. | "The input information naturally is the node embeddings" | 3 |
+| EvolveGCN-O: trọng số là đầu ra của LSTM, không dùng biểu diễn node. | "In this version, node embeddings are not used at all." | 3 |
+| Khi nào dùng phiên bản nào. | "When node features are informative, the -H version may be more effective"; "if the node features are not much informative but the graph structure plays a more vital role, the -O version focuses on the change of the structure and may be more effective" | 5 |
+
 ## Dữ liệu và cách đánh giá
 
 | Khẳng định | Trích nguyên văn | Trang |
@@ -27,4 +37,4 @@ Ghi chú này là nguồn cho phần EvolveGCN trong báo cáo `docs/attention-t
 ## Lưu ý
 
 - Không bài toán nào trong ba bài toán trên là phát hiện Edge anomaly bằng Injected anomaly. Đây là nhận xét khi đọc mục 4.2 của bài, bài không tự nêu điều này.
-- Bài có hai phiên bản, EvolveGCN-H và EvolveGCN-O (trang 3 và 4), chưa đưa vào báo cáo.
+- Công thức của hai phiên bản chưa đưa vào báo cáo.

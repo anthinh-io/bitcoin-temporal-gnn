@@ -1,6 +1,6 @@
 # AddGraph: ghi chú đọc
 
-Ghi chú này là nguồn cho phần AddGraph ở mục Công trình liên quan trong báo cáo `docs/attention-temporal-gcn.md`. Mỗi khẳng định trong báo cáo có một dòng ở bảng bên dưới.
+Ghi chú này là nguồn cho phần AddGraph ở mục Công trình liên quan và cho công thức ở mục Phương pháp trong báo cáo `docs/attention-temporal-gcn.md`. Mỗi khẳng định trong báo cáo có một dòng ở bảng bên dưới.
 
 - **Bài:** Zheng và cộng sự, "AddGraph: Anomaly Detection in Dynamic Graph Using Attention-based Temporal GCN", IJCAI-19.
 - **PDF:** `papers/0614.pdf`. Số trang là số trang in trên bài (4419–4425).
@@ -38,6 +38,30 @@ Bài TADDY (Liu và cộng sự, arXiv:2106.09876v2, `papers/2106.09876v2.pdf`),
 | Bitcoin-OTC | 0,8352 | 0,8455 | 0,8592 |
 
 Bài TADDY không nêu bản cài đặt, số seed hay số epoch đã dùng cho dòng này (phần thiết lập thực nghiệm, mục 5.1 của bài). Bài có nêu kích thước Snapshot: 2.000 Edge cho Bitcoin-Alpha và 1.000 Edge cho Bitcoin-OTC, ngược với thực nghiệm của báo cáo.
+
+## Công thức và ký hiệu
+
+Báo cáo đổi một số ký hiệu để không trùng nhau. Số công thức là số trong bài, trang 4421–4422.
+
+| Nội dung | Công thức trong bài | Ký hiệu trong bài | Ký hiệu trong báo cáo |
+|---|---|---|---|
+| GCN trên trạng thái của Snapshot trước | 1 (chi tiết 2–4, là GCN chuẩn với ReLU) | Current^t | C^t |
+| Contextual attention | 5–10 | r, Q_h, short, Short^t | q, Q, s, S^t |
+| GRU | 11 (chi tiết 12–15, là GRU chuẩn có bias ở hai cổng) | P^t, R^t | p^t, r^t (chỉ ở công thức chuẩn) |
+| Anomaly score | 16 | f(i, j, w), có nhân trọng số w của Edge | f(i, j, t), với w = 1 |
+| Lấy Negative sample theo bậc | mục 3.3 | d_i / (d_i + d_j) | deg(i) / (deg(i) + deg(j)) |
+| Margin loss | 17 | L^t | L^t |
+| Loss đầy đủ và L2 | 18, 19 | L_reg | tổng bình phương mọi tham số trong Θ |
+
+Hai chỗ in sai trong bài, báo cáo dùng dạng đúng:
+
+- Dưới công thức 16, sigmoid được in là 1/(1 + e^x). Hàm này giảm theo x, trái với ý nghĩa của điểm bất thường. Dạng đúng là 1/(1 + e^(−x)).
+- Dòng 10 của Algorithm 1 in dấu cộng trước điểm của Negative sample. Công thức 17 và phần giải thích ngay sau đó dùng dấu trừ.
+
+Hai chi tiết bài không nêu rõ, báo cáo ghi theo cách đã chạy:
+
+- Cửa sổ của contextual attention ở các Snapshot đầu tiên: các vị trí còn thiếu được điền bằng H^0.
+- Bậc dùng khi lấy Negative sample: đếm trong Snapshot đang xét.
 
 ## Lưu ý
 

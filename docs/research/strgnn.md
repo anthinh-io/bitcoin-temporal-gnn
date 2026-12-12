@@ -22,6 +22,17 @@ Ghi chú này là nguồn cho phần StrGNN trong báo cáo `docs/attention-temp
 | GRU nắm bắt yếu tố thời gian. | "TDN employs the Gated recurrent units (GRUs) to capture the temporal dependency for anomaly detection." | 2 |
 | Không cần học biểu diễn riêng cho từng node, nên ít nhạy với node mới. | "node embedding is not required to learn and StrGNN is not sensitive to the edge and vertex changes (such as new nodes) in the dynamic graphs" | 2 |
 
+## Kiến trúc và các bước
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Ba thành phần: trích đồ thị con, trích đặc trưng, phát hiện theo thời gian. | "ESG (Enclosing Subgraph Generation), GSFE (Graph Structural Feature Extraction), and TDN (Temporal Detection Network)" | 2 |
+| Đồ thị con gồm các node cách một trong hai đầu không quá h bước, lấy ở thời điểm hiện tại và w thời điểm trước. | Định nghĩa 1 và 2 (diễn lại): d(i, x) ≤ h hoặc d(i, y) ≤ h, với t − w ≤ i ≤ t | 3 |
+| Node được gán nhãn theo khoảng cách tới hai đầu của Edge. | "1) which edge is the target edge in the current subgraph, and 2) the contribution of each node in identifying the category of each edge"; công thức 1 | 3 |
+| Trạng thái cuối của GRU đi qua mạng kết nối đầy đủ để phân loại Edge. | "is employed to analyze the category of the target edge"; "is a fully connected network" | 4 |
+| Huấn luyện trọn khối từ đầu tới cuối. | "the whole process of StrGNN can be trained end-to-end" | 2 |
+| GRU không có attention (điểm khác AddGraph). | Công thức 4–7 là GRU chuẩn, đầu vào là đặc trưng của đồ thị con. | 4 |
+
 ## Dữ liệu và cách đánh giá
 
 | Khẳng định | Trích nguyên văn | Trang |
@@ -29,6 +40,18 @@ Ghi chú này là nguồn cho phần StrGNN trong báo cáo `docs/attention-temp
 | Thực nghiệm có Bitcoin-Alpha và Bitcoin-OTC. | "The Bitcoin-alpha and Bitcoin-otc [...] datasets are collected from two Bitcoin platform named Alpha and OTC, respectively." | 4 |
 | NetWalk là một mốc so sánh. | "We compare StrGNN with four network embedding based baselines." Bốn mốc: DeepWalk, Node2Vec, Spectral Clustering, NetWalk. | 5 |
 | Tiêm 1%, 5%, 10% Injected anomaly vào tập kiểm tra theo NetWalk. | "Since the anomalous edges do not exist in the six benchmark datasets, we follow the approach used in [Yu et al., 2018] to inject 1%, 5%, 10% anomalous edges in the test dataset" | 5 |
+| Nửa đầu số Edge để huấn luyện, phần còn lại để kiểm tra. | "We use the first 50% edges as the training dataset, and the rest as the test dataset." | 5 |
+
+## Số NetWalk và StrGNN trên Bitcoin
+
+Bảng 2 của bài, trang PDF 6, AUC:
+
+| Phương pháp | Alpha 1% | Alpha 5% | Alpha 10% | OTC 1% | OTC 5% | OTC 10% |
+|---|---|---|---|---|---|---|
+| NetWalk | 0,8385 | 0,8357 | 0,8350 | 0,7785 | 0,7694 | 0,7534 |
+| StrGNN | 0,8574 | 0,8667 | 0,8627 | 0,9012 | 0,8775 | 0,8836 |
+
+Bài không nêu kích thước Snapshot, số lần chạy hay độ lệch chuẩn cho bảng này.
 
 ## Lưu ý
 

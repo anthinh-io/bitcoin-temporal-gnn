@@ -77,17 +77,17 @@ def test_the_diagnosis_starts_from_the_test_phase_state_of_the_run(
     assert replay_state.train_loss == pytest.approx(checkpoint["train_loss"])
 
 
-@pytest.mark.parametrize("n_snapshots", [1, 2])
+@pytest.mark.parametrize(("limit", "expected"), [({"n_snapshots": 1}, 1), ({}, 2)])
 def test_the_groups_cover_every_edge_of_the_diagnosed_snapshots(
-    replay_config, replay_state, longer_toy_data_dir, n_snapshots
+    replay_config, replay_state, longer_toy_data_dir, limit, expected
 ):
     stream = load_stream("btc_alpha", P, replay_config.seed, longer_toy_data_dir)
     assert len(stream.test_snapshots) == 2
-    labels = np.concatenate([labels for _, labels in stream.test_snapshots[:n_snapshots]])
-    diagnosis = diagnose_test_snapshots(replay_state, replay_config, n_snapshots)
+    labels = np.concatenate([labels for _, labels in stream.test_snapshots[:expected]])
+    diagnosis = diagnose_test_snapshots(replay_state, replay_config, **limit)
     counts = {group: values["count"] for group, values in diagnosis["groups"].items()}
-    assert diagnosis["snapshots"] == n_snapshots
-    assert len(diagnosis["auc_anomaly_vs_real_per_snapshot"]) == n_snapshots
+    assert diagnosis["snapshots"] == expected
+    assert len(diagnosis["auc_anomaly_vs_real_per_snapshot"]) == expected
     assert counts["anomaly"] == int(np.sum(labels)) > 0
     assert counts["real"] == counts["negative"] == len(labels) - counts["anomaly"]
 

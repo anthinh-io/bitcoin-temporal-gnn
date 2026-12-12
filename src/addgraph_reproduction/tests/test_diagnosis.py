@@ -10,6 +10,7 @@ from addgraph_reproduction.diagnosis import (
     at_epoch,
     diagnose_first_test_snapshot,
     diagnose_test_snapshots,
+    dropout_evidence,
     endpoint_profile,
     epoch_trace,
     history_degree,
@@ -98,6 +99,40 @@ def test_a_train_mode_pass_changes_the_scores_and_not_the_state(replay_config, r
     after = diagnose_test_snapshots(replay_state, replay_config)
     assert with_dropout["auc_anomaly_vs_real"] != before["auc_anomaly_vs_real"]
     assert json.dumps(after) == json.dumps(before)
+
+
+def test_the_dropout_evidence_puts_each_measurement_in_its_row(replay_config, replay_state):
+    evidence = dropout_evidence(replay_state, replay_config)
+    test = diagnose_test_snapshots(replay_state, replay_config)
+    dropout_on = diagnose_test_snapshots(replay_state, replay_config, train_mode=True)
+    train = train_separation(replay_state, replay_config)
+    assert evidence.to_dict() == {
+        "train loss, last epoch": replay_state.train_loss,
+        "train, Negative sample vs real Edge": train["eval"]["auc_negative_vs_real_mean"],
+        "train, Negative sample vs real Edge, dropout on": train["train"][
+            "auc_negative_vs_real_mean"
+        ],
+        "test, Negative sample vs real Edge": test["auc_negative_vs_real"],
+        "test, Negative sample vs real Edge, dropout on": dropout_on["auc_negative_vs_real"],
+        "test, Injected anomaly vs real Edge": test["auc_anomaly_vs_real"],
+        "test, Injected anomaly vs real Edge, dropout on": dropout_on["auc_anomaly_vs_real"],
+        "first test snapshot, Injected anomaly vs real Edge": test[
+            "auc_anomaly_vs_real_per_snapshot"
+        ][0],
+        "test, unseen endpoint baseline": test["auc_unseen_endpoint_baseline"],
+    }
+
+
+def test_without_dropout_the_evidence_is_the_same_in_both_modes(
+    toy_config, longer_toy_data_dir, single_thread
+):
+    """With dropout 0 there is nothing to switch on, so each "dropout on" row repeats its pair."""
+    config = toy_config(p=P, epochs=2, test_interval=2, dropout=0.0)
+    evidence = dropout_evidence(trained_state(config, "cpu", longer_toy_data_dir), config)
+    pairs = [name for name in evidence.index if name.endswith(", dropout on")]
+    assert len(pairs) == 3
+    for name in pairs:
+        assert evidence[name] == evidence[name.removesuffix(", dropout on")]
 
 
 @pytest.mark.parametrize("train_mode", [False, True])

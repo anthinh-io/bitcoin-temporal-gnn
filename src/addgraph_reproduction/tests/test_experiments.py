@@ -1,5 +1,8 @@
 import json
+import sys
 from functools import partial
+from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -11,6 +14,7 @@ from addgraph_reproduction.experiments import (
     config_key,
     grid_configs,
     read_rows,
+    results_path,
     run_experiment,
     run_grid,
 )
@@ -215,3 +219,40 @@ def test_a_row_not_run_in_deterministic_mode_stops_the_grid(grid_path, mode):
     with pytest.raises(ValueError, match="not run in deterministic mode"):
         run_grid(GRID, grid_path, run=run)
     assert calls == []
+
+
+@pytest.fixture
+def drive_mounts(monkeypatch):
+    """A stand-in for a Colab session; returns the list of directories Google Drive is mounted at.
+
+    Sets the IN_COLAB flag too, which is worked out on import, so before this stand-in exists.
+    """
+    mounts = []
+    colab = SimpleNamespace(drive=SimpleNamespace(mount=mounts.append))
+    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    monkeypatch.setattr("addgraph_reproduction.experiments.IN_COLAB", True, raising=False)
+    monkeypatch.delenv("ADDGRAPH_RESULTS_DIR", raising=False)
+    results_path.cache_clear()
+    yield mounts
+    results_path.cache_clear()
+
+
+def test_results_stay_in_the_colab_session_by_default(drive_mounts):
+    assert results_path() == Path("results/grid.jsonl")
+    assert drive_mounts == []
+
+
+def test_results_go_to_google_drive_on_request_and_mount_it_once(drive_mounts):
+    on_drive = Path("/content/drive/MyDrive/addgraph_reproduction/results/grid.jsonl")
+    assert results_path(save_to_drive=True) == on_drive
+    assert results_path(save_to_drive=True) == on_drive
+    assert drive_mounts == [str(Path("/content/drive"))]
+
+
+@pytest.mark.parametrize("save_to_drive", [False, True])
+def test_the_environment_variable_overrides_both_modes(
+    drive_mounts, monkeypatch, tmp_path, save_to_drive
+):
+    monkeypatch.setenv("ADDGRAPH_RESULTS_DIR", str(tmp_path))
+    assert results_path(save_to_drive=save_to_drive) == tmp_path / "grid.jsonl"
+    assert drive_mounts == []

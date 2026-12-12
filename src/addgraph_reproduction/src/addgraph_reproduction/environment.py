@@ -1,11 +1,11 @@
 """Session facts: where the notebook runs and which library versions it runs with.
 
 Importing this module sets CUBLAS_WORKSPACE_CONFIG (unless already set), so import it before
-anything touches CUDA: deterministic cuBLAS (run_experiment, section 7) needs it from the first
+anything touches CUDA: deterministic cuBLAS (run_experiment) needs it from the first
 CUDA call on.
 
 IN_COLAB is true when the google.colab module is loaded, as in a Colab notebook kernel. It sets
-the runtime label and decides whether results go to Google Drive.
+the runtime label.
 """
 
 import os

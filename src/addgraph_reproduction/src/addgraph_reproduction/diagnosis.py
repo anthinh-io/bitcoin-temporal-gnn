@@ -1,7 +1,6 @@
 """Diagnosis of the test AUC below 0.5 (issue #18), the evidence for dropout 0."""
 
 import copy
-import json
 from typing import NamedTuple
 
 import numpy as np
@@ -260,17 +259,34 @@ def train_separation(state, config):
     return result
 
 
-def print_diagnosis(diagnosis):
-    """The group table, the AUCs and the mean ||h|| of a diagnosis, then the diagnosis as JSON."""
-    print(pd.DataFrame(diagnosis["groups"]).T.to_string(float_format="{:.4f}".format))
-    print()
-    for key, value in diagnosis.items():
-        if key.startswith("auc_") and not key.endswith("per_snapshot"):
-            print(f"{key:>46}: {value:.4f}")
-    for key, value in diagnosis["mean_h_norm"].items():
-        print(f"{'mean ||h|| ' + key:>46}: {value:.4f}")
-    print()
-    print(json.dumps(diagnosis))
+def dropout_evidence(state, config):
+    """Train loss and AUCs of one trained state, as a Series: one column of the dropout table.
+
+    The model is frozen and scores in eval mode, or with dropout left on in the rows that end in
+    "dropout on". Train rows are averaged over the train snapshots; test rows pool the Edges of
+    every test snapshot, except the one for the first test snapshot.
+    """
+    test = diagnose_test_snapshots(state, config)
+    test_dropout_on = diagnose_test_snapshots(state, config, train_mode=True)
+    train = train_separation(state, config)
+    negative_on_train = "train, Negative sample vs real Edge"
+    negative_on_test = "test, Negative sample vs real Edge"
+    anomaly_on_test = "test, Injected anomaly vs real Edge"
+    return pd.Series(
+        {
+            "train loss, last epoch": state.train_loss,
+            negative_on_train: train["eval"]["auc_negative_vs_real_mean"],
+            f"{negative_on_train}, dropout on": train["train"]["auc_negative_vs_real_mean"],
+            negative_on_test: test["auc_negative_vs_real"],
+            f"{negative_on_test}, dropout on": test_dropout_on["auc_negative_vs_real"],
+            anomaly_on_test: test["auc_anomaly_vs_real"],
+            f"{anomaly_on_test}, dropout on": test_dropout_on["auc_anomaly_vs_real"],
+            "first test snapshot, Injected anomaly vs real Edge": test[
+                "auc_anomaly_vs_real_per_snapshot"
+            ][0],
+            "test, unseen endpoint baseline": test["auc_unseen_endpoint_baseline"],
+        }
+    )
 
 
 def repeat_runs(config, repeats, deterministic=True, device=None, data_dir=DATA_DIR):

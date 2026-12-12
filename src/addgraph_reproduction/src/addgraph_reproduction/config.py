@@ -14,7 +14,7 @@ DIAGNOSIS_DROPOUT = 0.2
 
 @dataclass(frozen=True)
 class Config:
-    """One run of the grid; the defaults are the hyperparameter table of the notebook, section 2.
+    """One run of the grid; the defaults are the hyperparameter table of the notebook.
 
     dataset: "btc_alpha" | "btc_otc"; p: 0.01 | 0.05 | 0.10; branch: "attention" (CAB) | "mean"
     (mean pooling). num_layers is L, hidden_dim d, l2_lambda λ, window ω; test_interval is the

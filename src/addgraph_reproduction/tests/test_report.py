@@ -11,7 +11,6 @@ from addgraph_reproduction.report import (
     MEAN_POOLING,
     format_rq1,
     format_rq2,
-    is_reproduced,
     load_results,
     plot_auc_curves,
     plot_roc,
@@ -133,19 +132,10 @@ def test_rows_that_do_not_belong_together_are_rejected(bad_row, message):
         report_runs([*stand_in_rows(), bad_row])
 
 
-@pytest.mark.parametrize(
-    ("deviation", "reproduced"),
-    [(0.03, True), (-0.03, True), (0.8965 - 0.8665, True), (0.0301, False), (-0.030001, False)],
-)
-def test_reproduced_means_within_0_03_of_taddy(deviation, reproduced):
-    assert is_reproduced(deviation) == reproduced
-
-
 def test_rq1_compares_each_cell_with_taddy_table_3(runs):
     rq1 = rq1_table(runs)
     assert rq1["taddy"].tolist() == [0.8665, 0.8403, 0.8498, 0.8352, 0.8455, 0.8592]
     assert rq1["seeds"].tolist() == [5, 5, 1, 0, 3, 0]
-    assert rq1["reproduced"].tolist() == [True, False, True, None, False, None]
 
 
 def test_rq1_averages_over_seeds_and_takes_the_peak_of_the_mean_curve(runs):
@@ -177,16 +167,10 @@ def test_rq2_compares_only_the_seeds_both_branches_have(runs):
     assert rq2.loc[("btc_alpha", 0.01), "attention_wins"] == 5
 
 
-def test_rq1_text_gives_the_verdict_and_the_seeds_behind_it(runs):
+def test_rq1_text_shows_taddy_as_a_reference_without_a_verdict(runs):
     text = format_rq1(rq1_table(runs))
-    assert text.iloc[:, -1].tolist() == [
-        "reproduced",
-        "not reproduced",
-        "reproduced (1 of 5 seeds)",
-        "—",
-        "not reproduced (3 of 5 seeds)",
-        "—",
-    ]
+    assert text.columns[-2:].tolist() == ["TADDY Table 3", "deviation"]
+    assert text["deviation"].tolist() == ["+0.0300", "-0.0301", "+0.0000", "—", "-0.0455", "—"]
     assert "±" not in text.loc["btc_alpha 10%"].iloc[1]
 
 

@@ -12,7 +12,7 @@ import torch
 
 from addgraph_reproduction.config import ANOMALY_PERCENTS, DATASETS, Config, set_seed
 from addgraph_reproduction.data import DATA_DIR, load_stream
-from addgraph_reproduction.environment import IN_COLAB, environment_info
+from addgraph_reproduction.environment import environment_info
 from addgraph_reproduction.evaluation import auc_metrics, fpr_at_recall, pool_scored
 from addgraph_reproduction.models.addgraph import AddGraph
 from addgraph_reproduction.training import make_optimizer, test_phase, train_epoch
@@ -27,25 +27,24 @@ GRID_DATASETS = DATASETS
 GRID_SEEDS = (1, 2, 3, 4, 5)
 GRID_PERCENTS = {"attention": ANOMALY_PERCENTS, "mean": ANOMALY_PERCENTS}
 HEAVIEST_CFG = Config(dataset="btc_otc", p=0.10, seed=1, branch="attention")
-T4_BUDGET_HOURS = 20
-EXPECTED_HEAVIEST_AUC = (0.83, 0.87)
 
 
 @cache
-def results_path(drive_dir=DRIVE_RESULTS_DIR):
-    """Path of the result file, worked out once per session and `drive_dir`.
+def results_path(*, save_to_drive=False):
+    """Path of the result file, worked out once per session and mode.
 
     Under the directory in the environment variable ADDGRAPH_RESULTS_DIR if set; otherwise
-    `drive_dir` on Google Drive (mounted here) on Colab, and ./results elsewhere.
+    ./results, which on Colab ends with the session. With `save_to_drive` (Colab only) it is
+    DRIVE_RESULTS_DIR on Google Drive, mounted here, so Colab asks for access to the Drive.
     """
     override = os.environ.get(RESULTS_DIR_ENV)
     if override:
         return Path(override) / GRID_FILE
-    if IN_COLAB:
+    if save_to_drive:
         from google.colab import drive
 
         drive.mount(str(DRIVE_MOUNT))
-        return Path(drive_dir) / GRID_FILE
+        return DRIVE_RESULTS_DIR / GRID_FILE
     return LOCAL_RESULTS_DIR / GRID_FILE
 
 

@@ -1,8 +1,6 @@
 """RQ1 and RQ2 tables and plots from the result file of the grid, without the training code."""
 
 import json
-import os
-import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -20,7 +18,6 @@ REPORT_EPOCH = 100
 CURVE_EPOCHS = (10, 100)
 RECALL_TARGET = 0.8
 FPR_KEY = f"fpr_at_recall_{RECALL_TARGET}"
-REPRODUCE_TOLERANCE = 0.03
 TADDY_AUC = {
     ("btc_alpha", 0.01): 0.8665,
     ("btc_alpha", 0.05): 0.8403,
@@ -31,27 +28,7 @@ TADDY_AUC = {
 }
 RUN_FIELDS = ("dataset", "p", "seed", "branch")
 REPORT_RESULTS_ENV = "ADDGRAPH_RESULTS_DIR"
-REPORT_DRIVE_MOUNT = Path("/content/drive")
-REPORT_DRIVE_DIR = REPORT_DRIVE_MOUNT / "MyDrive" / "addgraph_reproduction" / "results"
-REPORT_LOCAL_DIR = Path("results")
 REPORT_FILE = "grid.jsonl"
-
-
-def report_results_path(drive_dir=REPORT_DRIVE_DIR):
-    """Path of the result file of the grid, found without the training code.
-
-    Under the directory in ADDGRAPH_RESULTS_DIR if set; otherwise `drive_dir` on
-    Google Drive (mounted here) on Colab, and ./results elsewhere.
-    """
-    override = os.environ.get(REPORT_RESULTS_ENV)
-    if override:
-        return Path(override) / REPORT_FILE
-    if "google.colab" in sys.modules:
-        from google.colab import drive
-
-        drive.mount(str(REPORT_DRIVE_MOUNT))
-        return Path(drive_dir) / REPORT_FILE
-    return REPORT_LOCAL_DIR / REPORT_FILE
 
 
 def load_results(path):
@@ -136,15 +113,6 @@ def mean_std(values):
     return len(values), mean, std
 
 
-def is_reproduced(deviation):
-    """Reproduction criterion of issue #1, §6: |deviation| ≤ REPRODUCE_TOLERANCE, boundary included.
-
-    Rounds to 12 decimals first, so a deviation of 0.03 that floating point gives as
-    0.030000000000000027 still counts.
-    """
-    return bool(round(abs(deviation), 12) <= REPRODUCE_TOLERANCE)
-
-
 def auc_curve(seed_runs):
     """AUC per snapshot at each epoch in CURVE_EPOCHS, one column per seed."""
     low, high = CURVE_EPOCHS
@@ -167,7 +135,7 @@ def rq1_table(runs):
     auc: AUC per snapshot at REPORT_EPOCH, mean and std over seeds. peak: the highest point of
     the seed-mean AUC curve over CURVE_EPOCHS, with the mean and std of the seeds at that epoch;
     optimistic, since the epoch is picked on the test data. pooled: AUC over every test Edge at
-    REPORT_EPOCH. deviation: auc_mean minus TADDY Table 3. reproduced is None without runs.
+    REPORT_EPOCH. deviation: auc_mean minus TADDY Table 3.
     """
     records = []
     for dataset in REPORT_DATASETS:
@@ -199,7 +167,6 @@ def rq1_table(runs):
                     "pooled_std": pooled_std,
                     "taddy": TADDY_AUC[(dataset, p)],
                     "deviation": deviation,
-                    "reproduced": is_reproduced(deviation) if n_seeds else None,
                 }
             )
     return pd.DataFrame(records).set_index(["dataset", "p"])
@@ -261,20 +228,6 @@ def cell_label(dataset, p):
     return f"{dataset} {p:.0%}"
 
 
-def format_verdict(reproduced, seeds):
-    """Verdict of a cell; flagged with the seed count when fewer than REPORT_SEED_COUNT ran.
-
-    Issue #1, §6 defines the criterion on REPORT_SEED_COUNT seeds, so a verdict on fewer seeds
-    is provisional.
-    """
-    if reproduced is None:
-        return "—"
-    verdict = "reproduced" if reproduced else "not reproduced"
-    if seeds < REPORT_SEED_COUNT:
-        return f"{verdict} ({seeds} of {REPORT_SEED_COUNT} seeds)"
-    return verdict
-
-
 def format_rq1(table):
     """RQ1 table for the thesis, one row per cell; "—" where a cell has no run."""
     low, high = CURVE_EPOCHS
@@ -297,10 +250,6 @@ def format_rq1(table):
             "TADDY Table 3": [f"{taddy:.4f}" for taddy in table["taddy"]],
             "deviation": [
                 "—" if np.isnan(value) else f"{value:+.4f}" for value in table["deviation"]
-            ],
-            f"verdict (|deviation| ≤ {REPRODUCE_TOLERANCE})": [
-                format_verdict(reproduced, seeds)
-                for reproduced, seeds in zip(table["reproduced"], table["seeds"])
             ],
         },
         index=[cell_label(dataset, p) for dataset, p in table.index],

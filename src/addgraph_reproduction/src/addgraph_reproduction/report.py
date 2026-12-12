@@ -38,7 +38,7 @@ REPORT_FILE = "grid.jsonl"
 
 
 def report_results_path(drive_dir=REPORT_DRIVE_DIR):
-    """Path of the result file of section 9, found without the training code.
+    """Path of the result file of the grid, found without the training code.
 
     Under the directory in ADDGRAPH_RESULTS_DIR if set; otherwise `drive_dir` on
     Google Drive (mounted here) on Colab, and ./results elsewhere.

@@ -12,6 +12,7 @@ from sklearn.metrics import roc_auc_score
 N_NODES = 200
 N_EDGES = 2000
 P = 0.05
+UNTRAINED_LOSS = 0.6 * 1000
 
 
 @pytest.fixture
@@ -32,11 +33,13 @@ def toy_data_dir(tmp_path):
 
 
 def test_grid_on_toy_data_fills_the_rq1_and_rq2_tables(toy_data_dir, tmp_path):
+    """UNTRAINED_LOSS is gamma per train Edge: each scores the same as its Negative sample."""
     configs = grid_configs(
         datasets=("btc_alpha",),
         seeds=(1,),
         percents={"attention": (P,), "mean": (P,)},
         hidden_dim=8,
+        lr=0.01,
         epochs=100,
         test_interval=100,
     )
@@ -50,6 +53,9 @@ def test_grid_on_toy_data_fills_the_rq1_and_rq2_tables(toy_data_dir, tmp_path):
     assert [row["config"] for row in rows] == [config.to_dict() for config in configs]
     attention, mean_pooling = (row["final"] for row in rows)
     assert len(attention["test_scores"]) == 1000
+    assert attention["test_scores"] != mean_pooling["test_scores"]
+    for row in rows:
+        assert row["checkpoints"][-1]["train_loss"] < 0.95 * UNTRAINED_LOSS
 
     runs = report_runs(rows)
     rq1 = rq1_table(runs)

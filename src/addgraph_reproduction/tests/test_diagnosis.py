@@ -189,6 +189,28 @@ def test_the_trained_state_repeats_exactly_on_the_gpu(tmp_path):
 @pytest.mark.gpu
 @pytest.mark.network
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
+def test_the_scoring_of_a_trained_state_repeats_exactly_on_the_gpu(tmp_path):
+    config = Config(
+        dataset="btc_alpha",
+        p=0.01,
+        seed=1,
+        branch="attention",
+        epochs=30,
+        dropout=DIAGNOSIS_DROPOUT,
+    )
+    state = trained_state(config, "cuda", tmp_path)
+    for train_mode in (False, True):
+        first, *others = (
+            diagnose_test_snapshots(state, config, train_mode=train_mode) for _ in range(4)
+        )
+        assert all(other == first for other in others), f"train_mode={train_mode}"
+    first, *others = (train_separation(state, config) for _ in range(4))
+    assert all(other == first for other in others)
+
+
+@pytest.mark.gpu
+@pytest.mark.network
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
 def test_the_epoch_trace_repeats_exactly_on_the_gpu(tmp_path):
     config = Config(dataset="btc_alpha", p=0.01, seed=1, branch="attention", epochs=30)
     first, second = (epoch_trace(config, device="cuda", data_dir=tmp_path) for _ in range(2))

@@ -168,6 +168,7 @@ def summarize_test_snapshots(frames, train_seen, train_degree):
     }
 
 
+@deterministic_algorithms()
 def diagnose_test_snapshots(state, config, n_snapshots=None, train_mode=False):
     """Diagnosis of issue #18 on the first `n_snapshots` test snapshots (None: all), model frozen.
 
@@ -175,7 +176,7 @@ def diagnose_test_snapshots(state, config, n_snapshots=None, train_mode=False):
     unless `train_mode` (dropout on, inside a fork of the torch RNG). Returns the pooled
     measurements and the AUC of Injected anomaly vs real Edge in each snapshot. The rescoring
     without Injected anomalies drops only those of the scored snapshot: H^t of earlier snapshots,
-    in the window, was built with theirs.
+    in the window, was built with theirs. Deterministic, so a GPU repeats the same numbers.
     """
     device = state.model.h0.device
     cuda_devices = [torch.cuda.current_device()] if device.type == "cuda" else []
@@ -207,6 +208,7 @@ def diagnose_first_test_snapshot(config, device=None, data_dir=DATA_DIR):
     return diagnose_test_snapshots(trained_state(config, device, data_dir), config, n_snapshots=1)
 
 
+@deterministic_algorithms()
 def train_separation(state, config):
     """How well the frozen trained model tells Negative samples from real Edges on train data.
 
@@ -215,6 +217,7 @@ def train_separation(state, config):
     and mean f(negative) - f(real), averaged over the train snapshots and on the last one; then
     the AUC pooled over every train snapshot, split by whether the node that replaced an endpoint
     has an Edge in snapshot t ("present") or not ("absent"), and the share of "absent".
+    Deterministic, so a GPU repeats the same numbers.
     """
     model = state.model
     device = model.h0.device

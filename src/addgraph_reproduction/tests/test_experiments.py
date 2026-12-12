@@ -96,10 +96,12 @@ def test_a_run_repeats_exactly_on_the_cpu(toy_data_dir, single_thread, branch):
 
 
 @pytest.mark.gpu
+@pytest.mark.network
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
-def test_a_deterministic_run_repeats_exactly_on_the_gpu(toy_data_dir):
-    config = smoke_config("attention", hidden_dim=100, epochs=100, test_interval=10)
-    first, second = (run_experiment(config, device="cuda", data_dir=toy_data_dir) for _ in range(2))
+def test_a_deterministic_run_repeats_exactly_on_the_gpu(tmp_path):
+    """A full run on the real btc_alpha: a toy graph could hide nondeterministic GPU kernels."""
+    config = Config(dataset="btc_alpha", p=0.01, seed=1, branch="attention")
+    first, second = (run_experiment(config, device="cuda", data_dir=tmp_path) for _ in range(2))
     assert first["deterministic"] and second["deterministic"]
     assert first["checkpoints"] == second["checkpoints"]
     assert first["final"] == second["final"]

@@ -33,6 +33,25 @@ Ghi chú này là nguồn cho phần StrGNN trong báo cáo `docs/attention-temp
 | Huấn luyện trọn khối từ đầu tới cuối. | "the whole process of StrGNN can be trained end-to-end" | 2 |
 | GRU không có attention (điểm khác AddGraph). | Công thức 4–7 là GRU chuẩn, đầu vào là đặc trưng của đồ thị con. | 4 |
 
+## Công thức và ký hiệu
+
+Báo cáo đổi một số ký hiệu để không trùng nhau. Số công thức là số trong bài, trang PDF 3–4.
+
+| Nội dung | Công thức trong bài | Ký hiệu trong bài | Ký hiệu trong báo cáo |
+|---|---|---|---|
+| Nhãn của node | 1 | f(i, x_t, y_t), d(i, x^t), d_sum, w | ℓ(n), δ_i(n), δ(n), ω |
+| Lớp GCN trên đồ thị con | 2 | G(X, A) | Z^s, gọi bằng tên kỹ thuật |
+| Mức quan trọng của node trong SortPooling | 3 (một lớp GCN với đầu ra một chiều) | S(H_i, A), K | κ^s = GCN_1(Z^s), M |
+| GRU | 4–7 | Ĥ_t, h_t | Ẑ^s, h^s |
+| Hàm mất mát cross entropy | 8 | y^t, g(h_t) | y, ŷ = MLP(h^t) |
+
+Các chỗ báo cáo diễn giải thêm:
+
+- Công thức 1 in d_sum / 2. Báo cáo viết phép làm tròn xuống, vì nhãn được đổi thành vector one-hot nên phải là số nguyên, và công thức có thêm phần dư d_sum % 2.
+- Công thức 7 in h_t = z_t ∘ h_{t−1} + (1 − z_t) ∘ h'_t, ngược vai trò cổng cập nhật so với công thức GRU trong báo cáo. Hai dạng tương đương khi đổi z_t thành 1 − z_t, nên báo cáo chỉ gọi tên GRU.
+- Bài chỉ ghi y^t là "the category of edge". Quy ước 1 là bất thường là của báo cáo.
+- Edge bất thường để huấn luyện: "we replace one of the nodes, say x_a with a randomly sampled node x' in the graph" (trang 4).
+
 ## Dữ liệu và cách đánh giá
 
 | Khẳng định | Trích nguyên văn | Trang |

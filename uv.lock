@@ -264,6 +264,7 @@ dev = [
     { name = "nbconvert" },
     { name = "pandas" },
     { name = "pytest" },
+    { name = "scikit-learn" },
     { name = "torch" },
     { name = "torch-geometric" },
 ]
@@ -278,6 +279,7 @@ dev = [
     { name = "nbconvert", specifier = ">=7.18.0" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "pytest", specifier = ">=8" },
+    { name = "scikit-learn", specifier = ">=1.10.0" },
     { name = "torch" },
     { name = "torch-geometric", specifier = "==2.8.1" },
 ]

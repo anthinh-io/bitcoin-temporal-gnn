@@ -63,6 +63,33 @@ Hai chi tiết bài không nêu rõ, báo cáo ghi theo cách đã chạy:
 - Cửa sổ của contextual attention ở các Snapshot đầu tiên: các vị trí còn thiếu được điền bằng H^0.
 - Bậc dùng khi lấy Negative sample: đếm trong Snapshot đang xét.
 
+## So mô hình đã chạy với bài
+
+Bảng này là nguồn cho các ô "Ghi chú cài đặt" trong báo cáo. "Không nêu" nghĩa là không tìm thấy trong bài.
+
+| Điểm | Bài AddGraph | Mô hình đã chạy | Loại |
+|---|---|---|---|
+| Cắt Snapshot | "the snapshot size is set to 1,000 and 6,000 for UCI Message and Digg respectively" (trang 4423) | Số Edge cố định, 1.000 và 2.000 | Không nêu đơn vị |
+| Trạng thái ban đầu H^0 | "We randomly generate an initial vector for each node as its content feature." (trang 4423) | Đều trong [−0,1; 0,1], cố định, không học | Không nêu đủ |
+| Dropout | "The dropout rate is 0.2" (trang 4423); phần đồ thị động: "The rest parameters are with the same values as above" (trang 4424) | 0 | Khác |
+| Số lớp GCN, số chiều | "The number of GCN layers is set to 3", 100 chiều cho UCI Message (trang 4423) | 3 và 100 | Giống |
+| Cửa sổ ω | Là tham số của Algorithm 1, không có giá trị | 3 | Không nêu |
+| Các vị trí còn thiếu của cửa sổ | Không nêu | Điền bằng H^0 | Không nêu |
+| GRU | Công thức 11–15 (trang 4422) | Như bài | Giống |
+| Gradient giữa các Snapshot | Không nêu | Không truyền ngược qua Snapshot | Không nêu |
+| Trọng số của Edge | "For unweighted graphs, w is always 1" (trang 4421) | 1 | Giống |
+| Xác suất thay node | d_i / (d_i + d_j) (trang 4422) | Như bài, bậc đếm trong Snapshot | Giống, cách đếm bậc không nêu |
+| Node thay thế và loại mẫu trùng | Không nêu cách chọn; công thức 17 chỉ ghi Negative sample không thuộc Snapshot | Đều trong các node đã xuất hiện; loại cặp trùng Edge thật từ đầu chuỗi đến Snapshot đang xét | Cách chọn: không nêu. Loại mẫu trùng: chặt hơn bài |
+| Thuật toán tối ưu | Chỉ nêu tốc độ học 0,001 (trang 4423) | Adam, một bước mỗi Snapshot | Không nêu |
+| Điều kiện dừng | "until Convergence" (Algorithm 1, trang 4421), không nêu tiêu chí | 100 epoch | Khác |
+| Loại cặp khi kiểm tra | "The sampled edge pair is discarded if f(i, j, w) > f(i', j', w)" (trang 4422) | Như bài, chỉ ở giai đoạn kiểm tra | Giống |
+| Thứ tự chấm điểm và cập nhật khi kiểm tra | "we maintain the model incrementally as each snapshot at timestamp t arrives" (trang 4423) | Chấm trước, cập nhật sau | Không nêu chi tiết |
+
+Bài không ghi đơn vị của kích thước Snapshot. Báo cáo hiểu là số Edge. Phép tính từ Bảng 2 (trang 4423) và Hình 2 (trang 4424) chỉ ủng hộ cách hiểu này một phần:
+
+- Digg: 85.155 Edge, nửa sau cộng 5% Injected anomaly, chia cho 6.000 được khoảng 7,5. Hình có 7 Snapshot.
+- UCI Message: 13.838 Edge, tính tương tự với 1.000 được khoảng 7,3. Hình chỉ có 6 Snapshot.
+
 ## Lưu ý
 
 - "Không có phép thử riêng cho attention" là nhận xét khi đọc toàn bộ mục 4 của bài, bài không tự nêu điều này. Thí nghiệm trên đồ thị không có thời gian dùng "a simplified version without window information" (trang 4423), nhưng không so với bản đầy đủ trên cùng một thiết lập.

@@ -27,6 +27,17 @@ Ghi chú này là nguồn cho phần EvolveGCN trong báo cáo `docs/attention-t
 | EvolveGCN-O: trọng số là đầu ra của LSTM, không dùng biểu diễn node. | "In this version, node embeddings are not used at all." | 3 |
 | Khi nào dùng phiên bản nào. | "When node features are informative, the -H version may be more effective"; "if the node features are not much informative but the graph structure plays a more vital role, the -O version focuses on the change of the structure and may be more effective" | 5 |
 
+## Công thức và ký hiệu
+
+Trang PDF 3–5. Báo cáo đánh số biểu diễn sau lớp l là Z^(l), nên đầu vào của lớp l là Z^(l−1); bài dùng H^(l) cho đầu vào và H^(l+1) cho đầu ra.
+
+| Nội dung | Chỗ trong bài | Ký hiệu trong bài | Ký hiệu trong báo cáo |
+|---|---|---|---|
+| Phiên bản -H | mục 3.2, 3.4 | W_t^(l) = GRU(H_t^(l), W_{t−1}^(l)) | W_t^(l) = GRU(Z̄_t^(l−1), W_{t−1}^(l)) |
+| Rút gọn biểu diễn node cho -H | mục 3.4, hàm summarize | summarize(H_t^(l), #col(W_{t−1}^(l)))^T | Z̄_t^(l−1) |
+| Phiên bản -O | mục 3.2, 3.5 | W_t^(l) = LSTM(W_{t−1}^(l)) | như bài |
+| Lớp GCN với trọng số mới | công thức 1 | H_t^(l+1) = GCONV(A_t, H_t^(l), W_t^(l)) | Z_t^(l) = GCN_1(Z_t^(l−1); W_t^(l)), chạy trên G^t |
+
 ## Dữ liệu và cách đánh giá
 
 | Khẳng định | Trích nguyên văn | Trang |
@@ -37,4 +48,4 @@ Ghi chú này là nguồn cho phần EvolveGCN trong báo cáo `docs/attention-t
 ## Lưu ý
 
 - Không bài toán nào trong ba bài toán trên là phát hiện Edge anomaly bằng Injected anomaly. Đây là nhận xét khi đọc mục 4.2 của bài, bài không tự nêu điều này.
-- Công thức của hai phiên bản chưa đưa vào báo cáo.
+- Báo cáo không viết công thức bên trong của LSTM và của phép rút gọn biểu diễn node, chỉ mô tả bằng lời.

@@ -29,6 +29,20 @@ Ghi chú này là nguồn cho phần NetWalk trong báo cáo `docs/attention-tem
 | Khi có Edge mới, sinh thêm các bước đi có chứa Edge đó và huấn luyện tiếp. | "We will then continue to train the model with the updated network walk set in a warm-start fashion." | 2677 |
 | Tâm cụm được cập nhật khi có Edge mới. | "When new edges stream in, we need to update cluster centers accordingly." | 2677 |
 
+## Công thức và ký hiệu
+
+Báo cáo đổi một số ký hiệu để không trùng nhau. Số công thức là số trong bài.
+
+| Nội dung | Chỗ trong bài | Ký hiệu trong bài | Ký hiệu trong báo cáo |
+|---|---|---|---|
+| Kéo các node trên cùng một bước đi lại gần nhau | công thức 4, trang 2675 | J_Clique, f^(n_l/2)(x_p) | J_walk, z_n |
+| Sai số khôi phục | công thức 3, trang 2674 | J_AE, f^(n_l)(x_p), x_p | J_rec, ô_n, o_n |
+| Hàm mất mát đầy đủ | công thức 6, trang 2675 | hệ số γ/2, β, λ/2 | η_1, η_2, η_3 |
+| Biểu diễn Edge | mục 3.3, trang 2676 | f(v) ∘ f(u) | z_ij = z_i ⊙ z_j |
+| Anomaly score | mục 4, trang 2677 | ‖c − f(·)‖_2, khoảng cách tới tâm cụm gần nhất | min trên ν ∈ C của ‖z_ij − ν‖_2 |
+
+Báo cáo gộp hệ số 1/2 của sai số khôi phục vào J_rec, và mô tả hai thành phần còn lại (độ thưa theo công thức 5, độ lớn của trọng số) bằng lời.
+
 ## Vai trò trong cách đánh giá
 
 | Khẳng định | Trích nguyên văn | Trang |

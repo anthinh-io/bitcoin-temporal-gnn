@@ -4,7 +4,7 @@ import os
 import numpy as np
 import pytest
 import torch
-from addgraph_reproduction.config import DIAGNOSIS_DROPOUT
+from addgraph_reproduction.config import DIAGNOSIS_DROPOUT, Config
 from addgraph_reproduction.data import load_stream
 from addgraph_reproduction.diagnosis import (
     at_epoch,
@@ -171,6 +171,28 @@ def test_the_last_trace_row_equals_a_separate_diagnosis_at_that_epoch(
 def test_the_trace_rejects_epochs_that_are_not_a_multiple_of_every(trace_config):
     with pytest.raises(ValueError, match="multiple"):
         epoch_trace(trace_config, every=3)
+
+
+@pytest.mark.gpu
+@pytest.mark.network
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
+def test_the_trained_state_repeats_exactly_on_the_gpu(tmp_path):
+    """On the real btc_alpha: a toy graph could hide nondeterministic GPU kernels."""
+    config = Config(dataset="btc_alpha", p=0.01, seed=1, branch="attention", epochs=30)
+    first, second = (trained_state(config, "cuda", tmp_path) for _ in range(2))
+    assert first.train_loss == second.train_loss
+    second_weights = second.model.state_dict()
+    for name, weight in first.model.state_dict().items():
+        assert torch.equal(weight, second_weights[name]), name
+
+
+@pytest.mark.gpu
+@pytest.mark.network
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
+def test_the_epoch_trace_repeats_exactly_on_the_gpu(tmp_path):
+    config = Config(dataset="btc_alpha", p=0.01, seed=1, branch="attention", epochs=30)
+    first, second = (epoch_trace(config, device="cuda", data_dir=tmp_path) for _ in range(2))
+    assert first == second
 
 
 def test_the_trace_table_has_one_row_per_run_and_epoch():

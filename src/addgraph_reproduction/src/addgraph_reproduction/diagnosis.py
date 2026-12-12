@@ -12,7 +12,7 @@ from sklearn.metrics import roc_auc_score
 from addgraph_reproduction.config import Config, set_seed
 from addgraph_reproduction.data import DATA_DIR, Stream, load_stream
 from addgraph_reproduction.evaluation import auc_metrics
-from addgraph_reproduction.experiments import run_experiment
+from addgraph_reproduction.experiments import deterministic_algorithms, run_experiment
 from addgraph_reproduction.models.addgraph import AddGraph, advance_window, snapshot_edge_index
 from addgraph_reproduction.training import (
     EdgeHistory,
@@ -67,10 +67,12 @@ class TrainedState(NamedTuple):
     train_loss: float
 
 
+@deterministic_algorithms()
 def trained_state(config, device=None, data_dir=DATA_DIR):
     """Train `config.epochs` epochs with the seeding and RNG order of run_experiment.
 
     The window and EdgeHistory are those its test phase at epoch `config.epochs` starts from.
+    Deterministic as in run_experiment, so on a GPU the same config and seed give the same state.
     """
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     stream = load_stream(config.dataset, config.p, config.seed, data_dir)
@@ -311,6 +313,7 @@ def at_epoch(config, epoch):
     return Config(**{**config.to_dict(), "epochs": epoch, "test_interval": epoch})
 
 
+@deterministic_algorithms()
 def epoch_trace(config, every=10, device=None, data_dir=DATA_DIR):
     """One training of `config`, measured every `every` epochs; one row per measured epoch.
 
@@ -325,6 +328,7 @@ def epoch_trace(config, every=10, device=None, data_dir=DATA_DIR):
     - unseen_endpoint_baseline: AUC of scoring an Edge by its endpoints unseen in train;
     - train_auc_negative_vs_real: eval-mode AUC of Negative sample vs real Edge on train data.
     The extra measurements leave the model, the optimizer and the train RNG untouched.
+    Deterministic as in run_experiment, so on a GPU the same config and seed give the same rows.
     """
     if config.epochs % every != 0:
         raise ValueError(f"epochs {config.epochs} must be a multiple of every {every}")

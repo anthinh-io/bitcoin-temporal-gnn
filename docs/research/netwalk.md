@@ -1,0 +1,33 @@
+# NetWalk: ghi chú đọc
+
+Ghi chú này là nguồn cho phần NetWalk trong báo cáo `docs/attention-temporal-gcn.md`. Mỗi khẳng định trong báo cáo có một dòng ở bảng bên dưới.
+
+- **Bài:** Yu và cộng sự, "NetWalk: A Flexible Deep Embedding Approach for Anomaly Detection in Dynamic Networks", KDD 2018, https://doi.org/10.1145/3219819.3220024.
+- **PDF:** `papers/3219819.3220024.pdf`. Số trang là số trang in trên bài (2672–2681).
+
+## Đối tượng, bài toán và ý tưởng chính
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Đối tượng là node và Edge bất thường trong mạng thay đổi theo thời gian, phát hiện theo thời gian thực. | "it is crucial to detect structural anomalies, such as vertices and edges whose "behaviors" deviate from underlying majority of the network, in a real-time fashion" | 2672 |
+| Bất thường có thể là node, Edge hoặc nhóm node (dùng trong phần Cơ sở lý thuyết). | "Our goal is to detect anomalous vertices, edges and communities (group of vertices) at any given time-stamp t" | 2673 |
+| Hạn chế của các phương pháp trước: biểu diễn node không cập nhật được khi mạng thay đổi. | "existing methods for network embedding can not update the representation dynamically as new vertices or edges keep feeding" | 2673 |
+| Học biểu diễn node từ các bước đi ngẫu nhiên. | "we decompose the network into a set of network walks each of which contains a list of vertices selected by a random walk" | 2674 |
+| Dùng autoencoder: các node trên cùng một bước đi có biểu diễn gần nhau, và đầu vào phải được khôi phục lại. | "jointly minimizes the pairwise distance of vertex representations of each walk derived from the dynamic networks, and the deep autoencoder reconstruction error serving as a global regularization" | 2672 |
+| Biểu diễn được cập nhật khi mạng thay đổi. | "learning network representations which can be updated dynamically as the network evolves" | 2672 |
+| Phát hiện bất thường bằng phân cụm. | "a clustering-based technique is employed to incrementally and dynamically detect network anomalies" | 2672 |
+| Anomaly score là khoảng cách tới tâm cụm gần nhất. | "The anomaly score for each point is reported as its closest distance to any cluster centers." | 2677 |
+
+## Vai trò trong cách đánh giá
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Không có nhãn thật nên phải tiêm Injected anomaly. | "Due to the challenges in collecting data with ground-truth anomalies, we use anomaly injection method to create the anomalous edges [7]." | 2678 |
+| Tỉ lệ tiêm là 1%, 5%, 10%. | "The testing edges of all datasets are injected 1%, 5% and 10% anomalies, respectively." | 2679 |
+| AddGraph dùng NetWalk làm mốc so sánh và làm theo cách tiêm này. | "we follow the approach used in [Yu et al., 2018] to inject anomalous edges into two datasets"; "We compare AddGraph with three anomaly detection methods", trong đó có NetWalk | AddGraph, 4423 (`papers/0614.pdf`) |
+| StrGNN dùng NetWalk làm mốc so sánh và làm theo cách tiêm này. | Xem `strgnn.md`, phần "Dữ liệu và cách đánh giá". | StrGNN, PDF 5 |
+
+## Lưu ý
+
+- NetWalk dẫn cách tiêm từ tài liệu [7] của bài. Báo cáo gọi đây là quy trình "theo NetWalk" vì AddGraph và StrGNN đều trích NetWalk cho bước này.
+- Thực nghiệm của bài dùng UCI Messages, arXiv hep-th, Digg và DBLP (trang 2678), không có Bitcoin-Alpha/OTC.

@@ -1,0 +1,78 @@
+<mxfile host="Electron">
+  <diagram id="addgraph" name="AddGraph">
+    <mxGraphModel adaptiveColors="none" background="#FFFFFF" dx="1200" dy="500" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="graph" value="Snapshot Gᵗ&#xa;(các Edge của khối thứ t)" style="rounded=0;html=0;fillColor=#F2F2F2;strokeColor=#666666;fontColor=#191919;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="20" y="30" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="history" value="Trạng thái ẩn trước đó" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#666666;fontColor=#191919;fontSize=15;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="20" y="150" width="200" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="h_last" value="sau Snapshot t−1" style="rounded=0;html=0;fillColor=#F2F2F2;strokeColor=#666666;fontColor=#191919;fontSize=15;" vertex="1" parent="history">
+          <mxGeometry x="20" y="35" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="h_dots" value="⋯" style="text;html=0;align=center;verticalAlign=middle;fontColor=#191919;fontSize=20;" vertex="1" parent="history">
+          <mxGeometry x="20" y="85" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="h_first" value="sau Snapshot t−ω" style="rounded=0;html=0;fillColor=#F2F2F2;strokeColor=#666666;fontColor=#191919;fontSize=15;" vertex="1" parent="history">
+          <mxGeometry x="20" y="140" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="gcn" value="GCN" style="rounded=1;html=0;fillColor=#CCE3FD;strokeColor=#1757AC;fontColor=#191919;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="30" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="attention" value="Contextual&#xa;attention" style="rounded=1;html=0;fillColor=#CCE3FD;strokeColor=#1757AC;fontColor=#191919;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="255" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="gru" value="GRU" style="rounded=1;html=0;fillColor=#CCE3FD;strokeColor=#1757AC;fontColor=#191919;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="590" y="140" width="140" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="state" value="Trạng thái ẩn mới Hᵗ" style="rounded=0;html=0;fillColor=#F2F2F2;strokeColor=#666666;fontColor=#191919;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="790" y="145" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="score" value="Anomaly score&#xa;của từng Edge" style="rounded=1;html=0;fillColor=#CCE3FD;strokeColor=#1757AC;fontColor=#191919;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="145" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeColor=#191919;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="graph" target="gcn">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeColor=#191919;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="h_last" target="gcn">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeColor=#191919;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="history" target="attention">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeColor=#191919;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="gcn" target="gru">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeColor=#191919;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="attention" target="gru">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeColor=#191919;" edge="1" parent="1" source="gru" target="state">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeColor=#191919;" edge="1" parent="1" source="state" target="score">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;dashed=1;strokeColor=#191919;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="state" target="history">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="880" y="400"/>
+              <mxPoint x="120" y="400"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l4" value="Biểu diễn hiện tại" style="text;html=0;align=left;verticalAlign=bottom;fontColor=#191919;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="500" y="35" width="150" height="25" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5" value="Tổng hợp ngắn hạn" style="text;html=0;align=left;verticalAlign=top;fontColor=#191919;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="500" y="295" width="160" height="25" as="geometry"/>
+        </mxCell>
+        <mxCell id="l8" value="Lưu lại để dùng cho các Snapshot sau" style="text;html=0;align=center;verticalAlign=bottom;fontColor=#191919;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="350" y="370" width="320" height="25" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

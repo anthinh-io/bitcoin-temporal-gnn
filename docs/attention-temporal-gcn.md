@@ -2,71 +2,125 @@
 
 ## 1. Tóm tắt
 
-Báo cáo này nghiên cứu bài toán phát hiện bất thường trên đồ thị động, tức đồ thị có đỉnh (node) và cạnh (Edge) thay đổi theo thời gian. Đối tượng cần phát hiện là Edge anomaly, những Edge không khớp với cấu trúc đang tiến hoá của đồ thị. Dữ liệu thực nghiệm là Bitcoin-Alpha và Bitcoin-OTC, hai mạng ghi lại việc người dùng đánh giá độ tin cậy của nhau.
+Báo cáo này nghiên cứu bài toán phát hiện bất thường trên đồ thị động, tức đồ thị có đỉnh (node) và cạnh (Edge) thay đổi theo thời gian. Đối tượng cần phát hiện là Edge anomaly, những Edge không khớp với cấu trúc đang tiến hoá của đồ thị. Dữ liệu thực nghiệm là Bitcoin-Alpha và Bitcoin-OTC, hai mạng ghi lại việc người dùng đánh giá độ tin cậy của nhau. Hai mạng này không có nhãn bất thường thật, vì vậy mô hình được kiểm tra bằng các Edge bất thường nhân tạo được thêm vào dữ liệu, gọi là Injected anomaly.
 
 Phương pháp được nghiên cứu là AddGraph[^addgraph], một mô hình Attention-based Temporal GCN. Đồ thị động được chia thành một chuỗi Snapshot, mỗi Snapshot là đồ thị tạo bởi một khối Edge liên tiếp. Trong từng Snapshot, mạng tích chập đồ thị (Graph Convolutional Network, GCN) học biểu diễn của các node. Cơ chế contextual attention tổng hợp thông tin từ những Snapshot gần nhất. Đơn vị hồi quy có cổng (Gated Recurrent Unit, GRU) sau đó kết hợp phần tổng hợp này với biểu diễn hiện tại. Từ kết quả đó, mô hình gán cho mỗi Edge một điểm bất thường, gọi là Anomaly score.
 
-AddGraph thuộc nhóm học bán giám sát (semi-supervised). Quá trình huấn luyện không dùng nhãn bất thường, nhưng giả định mọi Edge trong tập huấn luyện là bình thường. Báo cáo trình bày cơ sở lý thuyết, kiến trúc, cách huấn luyện và kết quả tái hiện mô hình trên hai tập dữ liệu.
+AddGraph thuộc nhóm học bán giám sát (semi-supervised). Quá trình huấn luyện không dùng nhãn bất thường, nhưng giả định mọi Edge trong tập huấn luyện là bình thường. Báo cáo trình bày các công trình liên quan, cơ sở lý thuyết, kiến trúc, cách huấn luyện, đặc điểm của dữ liệu và kết quả tái hiện mô hình trên hai tập dữ liệu.
 
 ## 2. Giới thiệu
 
-Nhiều hệ thống thực tế có thể được mô tả bằng một đồ thị thay đổi theo thời gian. Trên đồ thị như vậy, một Edge anomaly là một Edge không khớp với cấu trúc đang tiến hoá của đồ thị. Một ví dụ là Edge xuất hiện giữa hai người dùng thuộc hai cộng đồng vốn tách biệt.
+Nhiều hệ thống thực tế có thể được mô tả bằng một đồ thị thay đổi theo thời gian, trong đó mỗi đỉnh (node) là một đối tượng và mỗi cạnh (Edge) là một quan hệ. Trên đồ thị như vậy, một Edge anomaly là một Edge không khớp với cấu trúc đang tiến hoá của đồ thị. Một ví dụ là Edge xuất hiện giữa hai người dùng thuộc hai cộng đồng vốn tách biệt.
 
 Mạng tin cậy Bitcoin là một trường hợp điển hình. Người dùng giao dịch ẩn danh, vì vậy họ dựa vào các đánh giá độ tin cậy lẫn nhau, gọi là Rating, để quyết định có tin một đối tác hay không. Một quan hệ đánh giá không khớp với cấu trúc chung của mạng vì thế là tín hiệu đáng được kiểm tra.
 
-Bài toán này khó vì hai lý do chính[^addgraph]. Thứ nhất, bất thường không có một hình dạng cố định. Để nhận ra một Edge anomaly, mô hình phải xem xét đồng thời cấu trúc của đồ thị và sự thay đổi của nó theo thời gian. Thứ hai, nhãn bất thường rất khan hiếm, vì việc kiểm tra thủ công từng Edge tốn kém và thường không khả thi. AddGraph xử lý khó khăn thứ nhất bằng cách kết hợp một mạng nơ-ron trên đồ thị với một mạng nơ-ron cho dữ liệu chuỗi. Với khó khăn thứ hai, mô hình tự tạo ra các Edge không có thật để học cách phân biệt chúng với Edge thật.
+Bài toán này khó vì hai lý do chính[^addgraph]. Thứ nhất, bất thường không có một hình dạng cố định. Để nhận ra một Edge anomaly, mô hình phải xem xét đồng thời cấu trúc của đồ thị và sự thay đổi của nó theo thời gian. Thứ hai, nhãn bất thường rất khan hiếm, vì việc kiểm tra thủ công từng Edge tốn kém và thường không khả thi.
+
+Báo cáo này nghiên cứu AddGraph, một mô hình xử lý cả hai khó khăn trên. Với khó khăn thứ nhất, AddGraph kết hợp một mạng nơ-ron trên đồ thị với một mạng nơ-ron cho dữ liệu chuỗi. Với khó khăn thứ hai, mô hình coi mọi Edge trong tập huấn luyện là bình thường, rồi tự tạo ra các Edge không có thật để học cách phân biệt chúng với Edge thật. Báo cáo giải thích cách mô hình hoạt động và đánh giá lại mô hình trên hai mạng tin cậy Bitcoin-Alpha và Bitcoin-OTC.
 
 Phần còn lại của báo cáo lần lượt điểm lại các công trình liên quan, trình bày cơ sở lý thuyết, mô tả phương pháp, báo cáo kết quả thực nghiệm và kết luận.
 
 ## 3. Công trình liên quan
 
-Các công trình dưới đây đều học trên đồ thị động, tức đồ thị thay đổi theo thời gian, nhưng xử lý cấu trúc và thời gian theo những cách khác nhau.
+Ba công trình dưới đây đều học trên đồ thị động, tức đồ thị có đỉnh (node) và cạnh (Edge) thay đổi theo thời gian. Mỗi công trình trả lời theo một cách khác nhau cho câu hỏi: khi đồ thị thay đổi, mô hình cần cập nhật điều gì?
 
-StrGNN[^strgnn] phát hiện Edge anomaly, tức những cạnh (Edge) không khớp với cấu trúc của đồ thị, dựa trên vùng lân cận của từng Edge. Với mỗi Edge, mô hình trích ra đồ thị con bao quanh Edge đó. Đặc trưng cấu trúc của đồ thị con được tính qua hai bước. Bước đầu dùng mạng tích chập đồ thị (Graph Convolutional Network, GCN), mạng gộp đặc trưng của mỗi node với các node lân cận. Bước sau dùng SortPooling, một phép gộp sắp xếp các node theo mức độ quan trọng rồi giữ lại những node đứng đầu. Cuối cùng, đơn vị hồi quy có cổng (Gated Recurrent Unit, GRU), một mạng nơ-ron cho dữ liệu dạng chuỗi, nắm bắt sự thay đổi của các đặc trưng này theo thời gian.
+**StrGNN**[^strgnn] giải bài toán phát hiện Edge anomaly, tức những Edge không khớp với cấu trúc đang tiến hoá của đồ thị. Công trình này xuất phát từ một hạn chế của các phương pháp trước: chúng tập trung học biểu diễn cho từng node mà bỏ qua sự thay đổi cấu trúc ở vùng xung quanh. Ý tưởng chính của StrGNN là quan sát vùng lân cận của Edge qua một số thời điểm gần nhất. Nếu hai đầu của Edge và các node xung quanh vốn đã tương tác ngày càng nhiều, Edge mới là hợp lý. Nếu trước đó vùng này không có tương tác nào, Edge mới đáng ngờ hơn.
 
-EvolveGCN[^evolvegcn] chọn một hướng khác để xử lý yếu tố thời gian. Thay vì cập nhật biểu diễn của từng node, mô hình dùng mạng nơ-ron hồi quy (Recurrent Neural Network, RNN) để cập nhật tham số của GCN qua từng Snapshot, tức từng đồ thị tạo bởi một khối Edge liên tiếp.
+Để thực hiện ý tưởng này, StrGNN trích ra đồ thị con bao quanh Edge tại mỗi thời điểm. Mạng tích chập đồ thị (Graph Convolutional Network, GCN), mạng gộp đặc trưng của mỗi node với các node lân cận, tính đặc trưng cho đồ thị con đó. Phép gộp SortPooling giữ lại những node quan trọng nhất để mọi đồ thị con có đặc trưng cùng kích thước. Cuối cùng, đơn vị hồi quy có cổng (Gated Recurrent Unit, GRU), một mạng nơ-ron cho dữ liệu dạng chuỗi, theo dõi sự thay đổi của các đặc trưng theo thời gian. Vì không học biểu diễn riêng cho từng node, mô hình ít bị ảnh hưởng khi có node mới.
 
-NetWalk[^netwalk] học biểu diễn node từ các bước đi ngẫu nhiên trên đồ thị, được mã hoá bằng autoencoder. Biểu diễn này được cập nhật khi đồ thị thay đổi, và bất thường được phát hiện bằng phân cụm. NetWalk là mốc so sánh của cả StrGNN và AddGraph[^addgraph], mô hình được nghiên cứu trong báo cáo này. StrGNN cũng đánh giá mô hình theo cách làm của bài này: tiêm vào dữ liệu các Edge bất thường nhân tạo, gọi là Injected anomaly, để có nhãn kiểm tra.
+**EvolveGCN**[^evolvegcn] học biểu diễn cho đồ thị thay đổi theo thời gian, với đầu vào là một đồ thị ở mỗi bước thời gian. Mô hình được đánh giá trên ba bài toán: dự đoán liên kết, phân loại cạnh và phân loại node. Bitcoin-Alpha và Bitcoin-OTC, hai tập dữ liệu của báo cáo này, được dùng trong hai bài toán đầu. Như vậy, EvolveGCN không trực tiếp giải bài toán phát hiện Edge anomaly.
+
+Công trình này nhắm tới trường hợp tập node thay đổi thường xuyên. Các phương pháp trước thường tính biểu diễn của từng node bằng GCN, rồi dùng mạng nơ-ron hồi quy (Recurrent Neural Network, RNN) để theo dõi biểu diễn đó theo thời gian. Cách này đòi hỏi phải biết mỗi node trong toàn bộ khoảng thời gian. Ý tưởng chính của EvolveGCN là dùng RNN để cập nhật tham số của GCN thay vì cập nhật biểu diễn của node. Nhờ đó, các node có thể xuất hiện hoặc biến mất giữa các bước thời gian.
+
+**NetWalk**[^netwalk] phát hiện cả node lẫn Edge bất thường, theo thời gian thực, trong một mạng liên tục có Edge mới. Công trình này khắc phục một hạn chế của các phương pháp học biểu diễn trước đó: biểu diễn không được cập nhật khi mạng thay đổi. Ý tưởng chính gồm hai phần. Phần thứ nhất học biểu diễn node từ các bước đi ngẫu nhiên trên đồ thị bằng autoencoder, mạng nơ-ron học cách nén rồi khôi phục dữ liệu đầu vào. Các node nằm trên cùng một bước đi được đưa lại gần nhau, và biểu diễn được cập nhật khi có Edge mới. Phần thứ hai phân cụm các biểu diễn. Node hoặc Edge càng xa tâm cụm gần nhất thì càng bất thường.
+
+NetWalk còn ảnh hưởng tới cách đánh giá trong hướng nghiên cứu này. Vì khó thu thập dữ liệu có nhãn bất thường thật, công trình này tiêm vào tập kiểm tra các Edge bất thường nhân tạo, gọi là Injected anomaly, với tỉ lệ 1%, 5% và 10%. StrGNN và AddGraph[^addgraph], mô hình được nghiên cứu trong báo cáo này, đều làm theo cách tiêm đó và đều dùng NetWalk làm mốc so sánh.
 
 ## 4. Cơ sở lý thuyết
 
 ### 4.1. Đồ thị động và Snapshot
 
-Đồ thị động là đồ thị có đỉnh (node) và cạnh (Edge) thay đổi theo thời gian. Có hai cách biểu diễn phổ biến. Cách thứ nhất là Event stream, một dãy Edge nối tiếp nhau theo thời điểm xuất hiện. Cách thứ hai là chuỗi Snapshot, trong đó mỗi Snapshot là đồ thị tạo bởi một khối Edge liên tiếp.
+Một đồ thị gồm các đỉnh (node) và các cạnh (Edge) nối chúng. Đồ thị động là đồ thị có node và Edge thay đổi theo thời gian, chẳng hạn khi có người dùng mới hoặc quan hệ mới trong một mạng xã hội.
+
+Có hai cách biểu diễn phổ biến cho đồ thị động. Cách thứ nhất là Event stream, một dãy Edge nối tiếp nhau theo thời điểm xuất hiện. Cách này giữ nguyên thứ tự của từng Edge, nhưng không cho sẵn một đồ thị để mô hình tính toán trên đó. Cách thứ hai là chuỗi Snapshot, trong đó mỗi Snapshot là đồ thị tạo bởi một khối Edge liên tiếp của Event stream.
+
+Chuỗi Snapshot cho phép tách bài toán thành hai phần. Bên trong mỗi Snapshot, mô hình học cấu trúc của đồ thị như với một đồ thị tĩnh. Giữa các Snapshot, mô hình học sự thay đổi như với một chuỗi thông thường. Đổi lại, thứ tự của các Edge trong cùng một Snapshot không còn được giữ.
+
+Có hai cách chia khối Edge. Time-interval snapshot chia theo những khoảng thời gian bằng nhau, vì vậy số Edge trong mỗi Snapshot có thể chênh lệch lớn. Edge-count snapshot chia theo số Edge cố định, vì vậy các Snapshot có kích thước bằng nhau nhưng kéo dài trong những khoảng thời gian khác nhau.
 
 ### 4.2. GCN, GRU và attention
 
-Mạng tích chập đồ thị (Graph Convolutional Network, GCN)[^gcn] là mạng nơ-ron hoạt động trực tiếp trên đồ thị. Mạng này tính biểu diễn của một node bằng cách gộp đặc trưng của chính node đó với đặc trưng của các node lân cận.
+Ba kỹ thuật dưới đây đảm nhận ba vai trò khác nhau: đọc cấu trúc của đồ thị, ghi nhớ theo thời gian và chọn lọc thông tin quan trọng.
 
-Đơn vị hồi quy có cổng (Gated Recurrent Unit, GRU)[^gru] là một dạng mạng nơ-ron hồi quy, dùng để xử lý dữ liệu dạng chuỗi. Các cổng trong GRU quyết định giữ lại bao nhiêu trạng thái cũ và tiếp nhận bao nhiêu thông tin mới.
+Mạng tích chập đồ thị (Graph Convolutional Network, GCN)[^gcn] là mạng nơ-ron hoạt động trực tiếp trên đồ thị. Mỗi lớp GCN tính biểu diễn mới của một node bằng cách gộp biểu diễn của chính node đó với biểu diễn của các node lân cận. Khi xếp chồng nhiều lớp, thông tin lan xa hơn: với hai lớp, mỗi node nhận được thông tin từ các node cách nó tối đa hai Edge. Nhờ vậy, biểu diễn của một node phản ánh cả vị trí của nó trong đồ thị. Tuy nhiên, GCN chỉ đọc một đồ thị tại một thời điểm và không có khái niệm về thời gian.
 
-Attention[^attention] là cơ chế gộp nhiều vector thành một tổng có trọng số. Các trọng số được học từ dữ liệu thay vì đặt sẵn, nhờ đó mô hình có thể chú ý nhiều hơn tới những vector quan trọng.
+Đơn vị hồi quy có cổng (Gated Recurrent Unit, GRU)[^gru] là một dạng mạng nơ-ron hồi quy, dùng để xử lý dữ liệu dạng chuỗi. GRU duy trì một trạng thái ẩn, tức một vector tóm tắt những gì đã đọc, và cập nhật vector này mỗi khi nhận một phần tử mới. Việc cập nhật do hai cổng điều khiển. Cổng đặt lại (reset gate) quyết định dùng bao nhiêu trạng thái cũ khi tính nội dung mới. Cổng cập nhật (update gate) quyết định thay bao nhiêu trạng thái cũ bằng nội dung mới đó. Nhờ hai cổng này, GRU có thể giữ một thông tin quan trọng qua nhiều bước.
+
+Attention[^attention] là cơ chế gộp nhiều vector thành một tổng có trọng số. Mỗi vector được một mạng nơ-ron nhỏ chấm điểm, rồi các điểm được chuẩn hoá thành trọng số có tổng bằng 1. Vector có trọng số lớn đóng góp nhiều hơn vào kết quả. Vì mạng chấm điểm được học cùng với phần còn lại của mô hình, mô hình tự học được cần chú ý tới phần nào của dữ liệu.
 
 ### 4.3. Phát hiện bất thường
 
-Bất thường trên đồ thị có thể là một node, một Edge hoặc một đồ thị con lệch khỏi phần còn lại. Trong thực tế, nhãn bất thường thường khan hiếm. Một cách khắc phục là tạo ra các Negative sample (mẫu âm), tức những Edge không có thật, rồi huấn luyện mô hình phân biệt chúng với Edge thật.
+Bất thường là những đối tượng lệch rõ rệt khỏi phần lớn dữ liệu. Trên đồ thị, đối tượng đó có thể thuộc ba loại[^strgnn][^netwalk]. Loại thứ nhất là Node anomaly (node bất thường), ví dụ một tài khoản có hành vi khác hẳn các tài khoản khác. Loại thứ hai là Edge anomaly (Edge bất thường), ví dụ một kết nối giữa hai node vốn không liên quan. Loại thứ ba là đồ thị con bất thường, ví dụ một nhóm node đột ngột kết nối dày đặc với nhau.
+
+Trong thực tế, nhãn bất thường thường khan hiếm, nên khó huấn luyện một bộ phân loại theo cách thông thường. Một hướng giải quyết là chỉ học thế nào là bình thường. Dữ liệu huấn luyện được giả định là bình thường, và đối tượng nào không khớp với những gì mô hình đã học thì bị coi là bất thường.
+
+Nếu chỉ thấy các ví dụ bình thường, mô hình có thể kết luận rằng mọi thứ đều bình thường mà không học được gì. Vì vậy, cần có thêm ví dụ để đối chiếu. Với Edge, cách thường dùng là tạo ra các Negative sample (mẫu âm), tức những Edge không có thật, rồi huấn luyện mô hình phân biệt chúng với Edge thật. Negative sample chỉ là công cụ để huấn luyện, không phải nhãn bất thường. Một Edge không có thật vẫn có thể là một quan hệ hợp lý nhưng chưa xảy ra.
 
 ## 5. Phương pháp
 
 ### 5.1. Định nghĩa bài toán và ký hiệu
 
-Bài toán là phát hiện Edge anomaly, tức những cạnh (Edge) không khớp với cấu trúc đang tiến hoá của một đồ thị thay đổi theo thời gian. Đồ thị động này được biểu diễn bằng một chuỗi Snapshot $\mathcal{G} = \{G^1, G^2, \dots, G^T\}$. Mỗi Snapshot $G^t = (V^t, E^t)$ là đồ thị tạo bởi khối Edge thứ $t$ của Event stream, dãy Edge xếp theo thời điểm xuất hiện, với $V^t$ là tập node và $E^t$ là tập Edge. Với mỗi Edge $(i, j) \in E^t$, mô hình cần trả về một điểm bất thường, gọi là Anomaly score, ký hiệu $f(i, j, t) \in \mathbb{R}$. Điểm càng cao thì Edge càng bất thường.
+Đầu vào của bài toán là một đồ thị động, tức đồ thị có đỉnh (node) và cạnh (Edge) thay đổi theo thời gian. Ba khái niệm sau xác định bài toán.
+
+- **Snapshot.** Các Edge được xếp theo thời điểm xuất hiện rồi chia thành $T$ khối liên tiếp. Snapshot $G^t = (V^t, E^t)$ là đồ thị tạo bởi khối thứ $t$, với $V^t$ là tập node và $E^t$ là tập Edge của khối đó. Đồ thị động được biểu diễn bằng chuỗi $\mathcal{G} = \lbrace G^1, G^2, \dots, G^T \rbrace$.
+- **Edge anomaly.** Một Edge $(i, j) \in E^t$ là Edge anomaly nếu nó không khớp với cấu trúc đang tiến hoá của đồ thị, tức với những gì các Snapshot trước và Snapshot hiện tại cho thấy.
+- **Anomaly score.** Đây là số thực $f(i, j, t)$ mà mô hình gán cho Edge $(i, j)$ tại Snapshot $t$. Điểm càng cao thì Edge càng bất thường.
+
+Bài toán là tính Anomaly score cho mọi Edge của từng Snapshot, sao cho các Edge anomaly có điểm cao hơn các Edge bình thường. Bảng dưới đây liệt kê các ký hiệu được dùng.
+
+| Ký hiệu | Ý nghĩa |
+|---|---|
+| $T$ | Số Snapshot |
+| $t$ | Thứ tự của Snapshot, từ 1 đến $T$ |
+| $G^t$ | Snapshot thứ $t$ |
+| $V^t$, $E^t$ | Tập node và tập Edge của $G^t$ |
+| $(i, j)$ | Edge nối node $i$ và node $j$ |
+| $H^t$ | Trạng thái ẩn của mọi node sau Snapshot $t$ |
+| $d$ | Số chiều của trạng thái ẩn của mỗi node |
+| $L$ | Số lớp của mạng tích chập đồ thị (GCN), mạng gộp thông tin của mỗi node với các node lân cận |
+| $\omega$ | Số Snapshot gần nhất được xem lại để tóm tắt hành vi ngắn hạn của node |
+| $f(i, j, t)$ | Anomaly score của Edge $(i, j)$ tại Snapshot $t$ |
+| $\beta$, $\mu$ | Hai tham số đặt trước của hàm tính Anomaly score |
+| $\gamma$ | Khoảng cách tối thiểu cần đạt khi huấn luyện giữa điểm của Edge thật và điểm của Negative sample, tức Edge không có thật do mô hình tự tạo ra |
+| $\lambda$ | Hệ số điều chuẩn, quyết định mức phạt khi các tham số của mô hình quá lớn |
 
 ### 5.2. Kiến trúc
 
-AddGraph[^addgraph] xử lý lần lượt từng Snapshot và duy trì cho mỗi node một trạng thái ẩn, tức vector tóm tắt lịch sử của node đó. Ký hiệu $H^t$ là trạng thái ẩn của các node sau Snapshot $t$.
+AddGraph[^addgraph] xử lý lần lượt từng Snapshot và duy trì cho mỗi node một trạng thái ẩn, tức vector tóm tắt lịch sử của node đó. Ở Snapshot đầu tiên chưa có lịch sử, nên mỗi node bắt đầu từ một vector ngẫu nhiên. Hình dưới đây cho thấy các bước tính toán tại Snapshot $t$. Khối màu xanh là phép tính, khối màu xám là dữ liệu.
 
-Tại Snapshot $t$, việc tính toán gồm ba bước. Trước hết, GCN, mạng gộp thông tin của mỗi node với các node lân cận, tính biểu diễn hiện tại của các node từ cấu trúc của $G^t$ và trạng thái ẩn $H^{t-1}$. Tiếp theo, contextual attention tính một tổng có trọng số của các trạng thái ẩn trong $\omega$ Snapshot gần nhất để nắm bắt hành vi ngắn hạn; các trọng số này được học từ dữ liệu. Cuối cùng, GRU, mạng nơ-ron cho dữ liệu dạng chuỗi, kết hợp biểu diễn hiện tại với phần tổng hợp đó để tạo ra trạng thái ẩn mới $H^t$.
+![Kiến trúc AddGraph tại Snapshot t: GCN và contextual attention cùng đưa kết quả vào GRU để tạo trạng thái ẩn mới, từ đó tính Anomaly score](figures/addgraph-architecture.svg)
 
-Anomaly score của một Edge được tính từ trạng thái ẩn trong $H^t$ của hai node ở hai đầu Edge.
+*Hình 1. Kiến trúc AddGraph tại một Snapshot. Mũi tên nét đứt cho thấy trạng thái ẩn mới được dùng lại ở các Snapshot sau.*
+
+**GCN** đọc cấu trúc của Snapshot hiện tại. Mạng tích chập đồ thị (Graph Convolutional Network, GCN) gộp thông tin của mỗi node với các node lân cận trong $G^t$. Điểm đáng chú ý là đầu vào của GCN không phải đặc trưng cố định của node mà là trạng thái ẩn $H^{t-1}$ của Snapshot trước. Vì vậy, biểu diễn hiện tại ở đầu ra chứa cả các Edge vừa xuất hiện lẫn lịch sử dài hạn của node.
+
+**Contextual attention** tóm tắt hành vi ngắn hạn. Với mỗi node, khối này xem lại trạng thái ẩn sau $\omega$ Snapshot gần nhất và gộp chúng thành một tổng có trọng số. Các trọng số được học từ dữ liệu và được tính riêng cho từng node. Nhờ đó, mô hình có thể chú ý nhiều hơn tới Snapshot mang nhiều thông tin về node đang xét.
+
+**GRU** kết hợp hai nguồn thông tin trên. Đơn vị hồi quy có cổng (Gated Recurrent Unit, GRU) là mạng nơ-ron cho dữ liệu dạng chuỗi, dùng các cổng để chọn phần thông tin cũ cần giữ và phần thông tin mới cần thêm. Trong AddGraph, biểu diễn hiện tại từ GCN đóng vai trò thông tin mới, còn phần tổng hợp ngắn hạn từ contextual attention đóng vai trò thông tin cũ. Kết quả là trạng thái ẩn mới $H^t$, được dùng để chấm điểm và được lưu lại cho các Snapshot sau.
+
+**Anomaly score** được tính cho từng Edge từ trạng thái ẩn trong $H^t$ của hai node ở hai đầu. Mô hình nhân hai vector này với các tham số học được, cộng lại, rồi lấy độ lớn của kết quả làm một con số. Con số đó được so với ngưỡng $\mu$, rồi đưa về khoảng từ 0 đến 1, trong đó $\beta$ quyết định điểm tăng nhanh hay chậm quanh ngưỡng. Edge có điểm gần 1 bị coi là rất bất thường.
 
 ### 5.3. Huấn luyện
 
-AddGraph được huấn luyện theo hướng bán giám sát. Mô hình không cần nhãn bất thường, nhưng giả định mọi Edge trong tập huấn luyện là bình thường.
+AddGraph được huấn luyện theo hướng bán giám sát (semi-supervised)[^addgraph]. Không có nhãn nào cho biết Edge nào là bất thường. Thay vào đó, mô hình dựa vào một giả định: mọi Edge trong tập huấn luyện là bình thường. Nếu tập huấn luyện thực ra có lẫn Edge anomaly, mô hình sẽ học nhầm chúng là bình thường.
 
-Để học mà không cần nhãn này, mỗi Edge thật được ghép với một Negative sample, tức một Edge không có thật. Negative sample được tạo ra bằng cách thay một trong hai đầu của Edge bằng một node khác. Đầu bị thay được chọn theo phân phối Bernoulli, với xác suất phụ thuộc vào bậc của hai node, tức số Edge nối với mỗi node.
+Giả định này chỉ cung cấp ví dụ bình thường, nên cần thêm ví dụ để đối chiếu. Với mỗi Edge thật, một Negative sample, tức một Edge không có thật, được tạo ra bằng cách thay một trong hai đầu của Edge bằng một node khác. Đầu bị thay được chọn ngẫu nhiên, với xác suất tỉ lệ với bậc của node, tức số Edge nối với node đó. Vì vậy, đầu có nhiều Edge hơn dễ bị thay hơn.
 
-Hàm mất mát là margin loss. Hàm này khuyến khích Anomaly score của Negative sample cao hơn của Edge thật ít nhất một khoảng $\gamma$. Một thành phần điều chuẩn (regularization) $L_2$ với hệ số $\lambda$ được thêm vào để hạn chế quá khớp.
+Mô hình sau đó học cách xếp hạng trong từng cặp: Negative sample phải có Anomaly score cao hơn Edge thật ít nhất một khoảng $\gamma$, gọi là margin. Cặp nào đã đạt khoảng cách này thì không còn ảnh hưởng tới việc học. Hàm mất mát dựa trên margin (margin loss) được chọn vì Negative sample vẫn có thể là một quan hệ bình thường. Hàm này chỉ yêu cầu điểm của Negative sample cao hơn tương đối, không buộc mô hình khẳng định chắc chắn rằng đó là bất thường.
+
+Ngoài ra, một thành phần điều chuẩn (regularization) $L_2$ với hệ số $\lambda$ được thêm vào hàm mất mát. Thành phần này giữ cho các tham số không quá lớn, nhờ đó hạn chế việc mô hình học thuộc dữ liệu huấn luyện.
+
+Ở giai đoạn kiểm tra, mô hình vẫn tiếp tục được cập nhật theo từng Snapshot, trong khi dữ liệu lúc này có thể lẫn Edge anomaly. Vì vậy, những cặp mà Edge thật có điểm cao hơn Negative sample bị loại khỏi bước cập nhật, do Edge trong cặp đó không đủ tin cậy để coi là bình thường.
 
 ## 6. Thực nghiệm
 
@@ -86,19 +140,59 @@ Mỗi Rating ghi lại đánh giá của một người dùng về một ngườ
 | Rating cuối cùng | 22/01/2016 | 25/01/2016 |
 | Số ngày | 1.901 | 1.903 |
 
+Hình dưới đây cho thấy phân bố điểm Rating.
+
+![Phân bố điểm Rating từ −10 đến +10 của Bitcoin-Alpha và Bitcoin-OTC](figures/rating-distribution.png)
+
+*Hình 2. Tỉ lệ Rating theo từng mức điểm.*
+
+Phần lớn Rating là dương nhưng thận trọng: mức +1 chiếm 56,9% số Rating ở Bitcoin-Alpha và 56,3% ở Bitcoin-OTC. Rating âm chỉ chiếm 6,4% và 10,0%. Khi không tin tưởng, người dùng thường chọn mức thấp nhất: riêng điểm −10 chiếm 3,4% và 6,8% tổng số Rating, tức hơn một nửa số Rating âm. Cần lưu ý rằng Rating âm không phải là nhãn bất thường. Điểm này thể hiện sự không tin tưởng giữa hai người dùng, còn Edge anomaly là Edge không khớp với cấu trúc của đồ thị. Edge trong báo cáo này không mang điểm Rating, nên mô hình không nhìn thấy thông tin này.
+
+Hình tiếp theo cho thấy phân bố bậc của node. Bậc ở đây được đếm trên các Rating có chiều: in-degree là số Rating một người dùng nhận được, out-degree là số Rating người đó đã cho.
+
+![Phân bố in-degree và out-degree của Bitcoin-Alpha và Bitcoin-OTC trên thang log-log](figures/degree-distribution.png)
+
+*Hình 3. Tỉ lệ node có bậc từ k trở lên, cả hai trục dùng thang log.*
+
+Cả hai mạng đều có phân bố đuôi dài: đa số người dùng có rất ít Rating, còn một số ít có rất nhiều. Một nửa số người dùng nhận không quá 2 Rating, và khoảng 77–80% số người dùng có bậc không quá 5 khi xét riêng từng chiều. Trong khi đó, người dùng nhận nhiều nhất có 398 Rating ở Bitcoin-Alpha và 535 Rating ở Bitcoin-OTC. Người dùng cho nhiều nhất đã cho lần lượt 490 và 763 Rating. Hai đường in-degree và out-degree gần như trùng nhau, tức mức độ chênh lệch giữa các người dùng là tương tự ở cả hai chiều.
+
+Đặc điểm này ảnh hưởng trực tiếp tới mô hình. Với đa số node, mô hình chỉ có vài Edge để học. Ngược lại, các node có bậc cao tham gia vào nhiều Edge, nên cách tạo Edge không có thật cho việc huấn luyện cần tính tới bậc của node.
+
 ### 6.2. Thiết lập thực nghiệm
 
-Các Edge được sắp xếp theo thời điểm xuất hiện. Nửa đầu dùng làm tập huấn luyện, nửa sau dùng làm tập kiểm tra. Mỗi tập được chia thành một chuỗi Snapshot, mỗi Snapshot là đồ thị tạo bởi một khối Edge liên tiếp. Ở đây các khối có số Edge cố định, gọi là Edge-count snapshot: 1.000 Edge với Bitcoin-Alpha và 2.000 Edge với Bitcoin-OTC.
+**Chia dữ liệu.** Các cạnh (Edge) được sắp xếp theo thời điểm xuất hiện. Nửa đầu dùng làm tập huấn luyện, nửa sau dùng làm tập kiểm tra, không có tập validation, tức tập dữ liệu riêng để chọn hyperparameter. Mỗi tập được chia thành một chuỗi Snapshot, mỗi Snapshot là đồ thị tạo bởi một khối Edge liên tiếp. Ở đây các khối có số Edge cố định, gọi là Edge-count snapshot: 1.000 Edge với Bitcoin-Alpha và 2.000 Edge với Bitcoin-OTC. Khi số Edge không chia hết, phần dư ở cuối tạo thành một Snapshot nhỏ hơn nếu có ít nhất nửa khối, ngược lại bị bỏ. Vì vậy, tập huấn luyện gồm 7 Snapshot với 7.000 trên 7.062 Edge ở Bitcoin-Alpha và 5 Snapshot với 10.000 trên 10.746 Edge ở Bitcoin-OTC.
 
-Hai tập dữ liệu không có nhãn bất thường thật. Vì vậy, các Injected anomaly được tiêm vào tập kiểm tra theo quy trình của NetWalk[^netwalk]. Đây là những Edge nhân tạo nối hai người dùng chưa từng đánh giá nhau, với số lượng bằng 1%, 5% hoặc 10% số Edge của tập kiểm tra. Mã nguồn tiền xử lý dữ liệu và tiêm Injected anomaly được chuyển thể từ mã nguồn công khai của mô hình TADDY[^taddy].
+**Injected anomaly.** Hai tập dữ liệu không có nhãn bất thường thật. Vì vậy, các Injected anomaly được tiêm vào tập kiểm tra theo quy trình của NetWalk[^netwalk]. Đây là những Edge nhân tạo nối hai người dùng chưa từng đánh giá nhau, với số lượng bằng 1%, 5% hoặc 10% số Edge của tập kiểm tra. Để các Edge này trái với cấu trúc của mạng, đồ thị được phân thành 42 cụm, và các cặp người dùng được chọn theo kết quả phân cụm nhằm nối hai cụm khác nhau. Mã nguồn tiền xử lý dữ liệu và tiêm Injected anomaly được chuyển thể từ mã nguồn công khai của mô hình TADDY[^taddy], trong đó có bước phân cụm này.
 
-Chất lượng phát hiện được đo bằng AUC (Area Under the ROC Curve), diện tích dưới đường cong ROC. AUC bằng 1 khi mọi Injected anomaly đều có điểm cao hơn mọi Edge thật, và bằng 0,5 khi mô hình chấm điểm ngẫu nhiên. Mỗi cấu hình được chạy 5 lần với 5 seed khác nhau, trong đó seed là giá trị khởi tạo bộ sinh số ngẫu nhiên.
+**Hai phiên bản mô hình.** Mô hình AddGraph[^addgraph] lưu trạng thái ẩn của mỗi đỉnh (node), tức vector tóm tắt lịch sử của node đó, sau từng Snapshot. Trước khi xử lý một Snapshot mới, mô hình gộp các trạng thái ẩn gần nhất thành một vector. Có hai cách gộp. Contextual attention tính một tổng có trọng số, trong đó trọng số được học từ dữ liệu. Mean pooling lấy trung bình cộng, tức mọi Snapshot có trọng số bằng nhau và không có gì để học. Thực nghiệm dùng hai phiên bản ứng với hai cách gộp này: phiên bản contextual attention là thiết kế gốc của AddGraph, phiên bản mean pooling là mốc đối chiếu. Mọi thành phần khác của hai phiên bản giống nhau, nên chênh lệch giữa chúng cho biết việc học trọng số có ích hay không.
+
+**Hyperparameter.** Bảng dưới đây liệt kê các giá trị được đặt trước, dùng chung cho cả hai tập dữ liệu và cả hai phiên bản.
+
+| Hyperparameter | Giá trị |
+|---|---|
+| Số lớp GCN (mạng tích chập đồ thị), $L$ | 3 |
+| Số chiều của trạng thái ẩn, $d$ | 100 |
+| Số Snapshot gần nhất được gộp, $\omega$ | 3 |
+| Độ dốc $\beta$ và ngưỡng $\mu$ của hàm tính Anomaly score (điểm bất thường của Edge) | 1,0 và 0,3 |
+| Margin $\gamma$, khoảng cách tối thiểu cần đạt giữa điểm của Edge thật và của Edge không có thật | 0,6 |
+| Hệ số điều chuẩn $L_2$, $\lambda$, mức phạt khi tham số quá lớn | $5 \times 10^{-7}$ |
+| Dropout, tỉ lệ giá trị bị tắt ngẫu nhiên khi huấn luyện | 0 |
+| Số Negative sample (Edge không có thật) cho mỗi Edge thật | 1 |
+| Thuật toán tối ưu | Adam |
+| Tốc độ học | 0,001 |
+| Số epoch, tức số lượt duyệt toàn bộ tập huấn luyện | 100 |
+
+Các giá trị $L$, $d$, $\beta$, $\mu$, $\gamma$, $\lambda$ và tốc độ học lấy theo thiết lập của bài AddGraph gốc cho UCI Message, một mạng tin nhắn giữa các sinh viên. Riêng dropout được đặt bằng 0 thay vì 0,2 như bài gốc.
+
+**Cách đo.** Chất lượng phát hiện được đo bằng AUC (Area Under the ROC Curve), diện tích dưới đường cong ROC. Đường cong này cho biết tỉ lệ phát hiện đúng và tỉ lệ báo nhầm khi thay đổi ngưỡng điểm. AUC bằng 1 khi mọi Injected anomaly đều có điểm cao hơn mọi Edge thật, và bằng 0,5 khi mô hình chấm điểm ngẫu nhiên. Mô hình được kiểm tra sau mỗi 10 epoch.
+
+**Số lần chạy và phần cứng.** Hai tập dữ liệu, ba tỉ lệ Injected anomaly và hai phiên bản mô hình tạo thành 12 cấu hình. Mỗi cấu hình được chạy 5 lần với 5 seed khác nhau, trong đó seed là giá trị khởi tạo bộ sinh số ngẫu nhiên, tổng cộng 60 lần chạy. Mọi lần chạy dùng GPU NVIDIA T4 trên Google Colab ở chế độ tất định (deterministic). Ở chế độ này, chạy lại cùng một cấu hình với cùng seed cho ra cùng một kết quả, nên khác biệt giữa các lần chạy chỉ đến từ seed.
 
 ### 6.3. Kết quả
 
 AUC được tính trên từng Snapshot của tập kiểm tra rồi lấy trung bình. Các giá trị dưới đây là trung bình qua 5 seed, đo sau 100 epoch, tức 100 lượt duyệt toàn bộ tập huấn luyện. Ba giá trị của mỗi tập dữ liệu lần lượt ứng với tỉ lệ Injected anomaly 1%, 5% và 10%.
 
-Mô hình được đánh giá là AddGraph[^addgraph], mô hình chấm điểm bất thường cho từng Edge bằng cách kết hợp cấu trúc đồ thị với thông tin từ các Snapshot trước. Trên Bitcoin-Alpha, mô hình đạt AUC 0,6102, 0,5972 và 0,5968. Trên Bitcoin-OTC, các giá trị tương ứng là 0,7023, 0,7192 và 0,7089.
+Mô hình được đánh giá là AddGraph[^addgraph] ở phiên bản dùng contextual attention, mô hình chấm điểm bất thường cho từng Edge bằng cách kết hợp cấu trúc đồ thị với thông tin từ các Snapshot trước. Trên Bitcoin-Alpha, mô hình đạt AUC 0,6102, 0,5972 và 0,5968. Trên Bitcoin-OTC, các giá trị tương ứng là 0,7023, 0,7192 và 0,7089.
 
 ### 6.4. Thảo luận
 
@@ -106,9 +200,11 @@ Kết quả thay đổi theo seed. Sau 100 epoch, độ lệch chuẩn của AUC
 
 ## 7. Kết luận
 
-Báo cáo đã trình bày AddGraph, mô hình kết hợp GCN, contextual attention và GRU để phát hiện Edge anomaly trên đồ thị động. Mô hình được tái hiện trên hai mạng tin cậy Bitcoin-Alpha và Bitcoin-OTC. Sau 100 epoch, AUC trung bình đạt khoảng 0,60–0,61 trên Bitcoin-Alpha và 0,70–0,72 trên Bitcoin-OTC.
+Báo cáo đã trình bày bài toán phát hiện Edge anomaly, tức những cạnh (Edge) không khớp với cấu trúc của một đồ thị thay đổi theo thời gian, và AddGraph, một mô hình giải bài toán này. AddGraph dùng GCN để đọc cấu trúc của từng Snapshot, contextual attention để tóm tắt các Snapshot gần nhất và GRU để kết hợp hai nguồn thông tin đó. Mô hình được huấn luyện mà không cần nhãn bất thường, với giả định mọi Edge trong tập huấn luyện là bình thường.
 
-Hai hướng tiếp theo là so sánh kết quả này với các phương pháp khác và phân tích nguyên nhân khiến AUC dao động giữa các seed.
+Mô hình được tái hiện trên hai mạng tin cậy Bitcoin-Alpha và Bitcoin-OTC. Phân tích dữ liệu cho thấy phần lớn Rating là dương và đa số người dùng chỉ có vài Rating. Sau 100 epoch, AUC trung bình của phiên bản dùng contextual attention đạt khoảng 0,60–0,61 trên Bitcoin-Alpha và 0,70–0,72 trên Bitcoin-OTC.
+
+Ba hướng tiếp theo là đối chiếu phiên bản này với phiên bản dùng mean pooling, so sánh kết quả với các phương pháp khác và phân tích nguyên nhân khiến AUC dao động giữa các seed.
 
 [^addgraph]: Li Zheng, Zhenpeng Li, Jian Li, Zhao Li, Jun Gao. "AddGraph: Anomaly Detection in Dynamic Graph Using Attention-based Temporal GCN". Proceedings of the Twenty-Eighth International Joint Conference on Artificial Intelligence (IJCAI-19), tr. 4419–4425, 2019.
 

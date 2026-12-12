@@ -527,7 +527,7 @@ Giá trị này càng thấp càng tốt. Khác với AUC, độ đo này đư�
 
 ### 6.3. Kết quả
 
-Các giá trị dưới đây là trung bình qua 5 seed, tức 5 lần chạy với giá trị khởi tạo ngẫu nhiên khác nhau, đo sau 100 epoch, tức 100 lượt duyệt toàn bộ tập huấn luyện. Số đứng sau dấu ± là độ lệch chuẩn giữa 5 seed. Tỉ lệ 1%, 5% và 10% là tỉ lệ Injected anomaly, tức Edge bất thường nhân tạo, được thêm vào tập kiểm tra.
+Các giá trị dưới đây là trung bình qua 5 seed, tức 5 lần chạy với giá trị khởi tạo ngẫu nhiên khác nhau, đo sau 100 epoch, tức 100 lượt duyệt toàn bộ tập huấn luyện. Số đứng sau dấu ± là độ lệch chuẩn giữa 5 seed. Tỉ lệ 1%, 5% và 10% là tỉ lệ Injected anomaly, tức Edge bất thường nhân tạo, được thêm vào tập kiểm tra. Mã nguồn và kết quả của các lần chạy nằm trong notebook thực nghiệm đi kèm[^notebook].
 
 **Mô hình phát hiện Edge anomaly tới mức nào?** Câu hỏi này được trả lời bằng AUC của phiên bản dùng contextual attention. Độ đo này cho biết mô hình xếp Edge bất thường cao hơn Edge thật tốt tới đâu, với 1 là hoàn hảo. Bảng dưới đây đặt kết quả cạnh ba mốc: mức ngẫu nhiên 0,5, NetWalk[^netwalk], phương pháp phân cụm biểu diễn học từ bước đi ngẫu nhiên, và StrGNN[^strgnn], phương pháp phân loại Edge dựa trên đồ thị con quanh nó. Số của NetWalk và StrGNN lấy từ bài StrGNN, không phải chạy lại.
 
@@ -616,3 +616,5 @@ Hai hướng tiếp theo là chạy thêm nhiều seed để trả lời chắc 
 [^yixinliu233-taddy]: Yue Tan. Repo `yixinliu233/TADDY_pytorch`, commit `dfe15dd`, giấy phép MIT, 2021. https://github.com/yixinliu233/TADDY_pytorch.
 
 [^taddy]: Yixin Liu, Shirui Pan, Yu Guang Wang, Fei Xiong, Liang Wang, Qingfeng Chen, Vincent CS Lee. "Anomaly Detection in Dynamic Graphs via Transformer". arXiv:2106.09876v2, 2021.
+
+[^notebook]: Notebook thực nghiệm của báo cáo, mở trên Google Colab: https://colab.research.google.com/github/anthinh-io/bitcoin-temporal-gnn/blob/master/notebooks/addgraph_reproduction.ipynb

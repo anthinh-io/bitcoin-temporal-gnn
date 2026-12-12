@@ -1,35 +1,14 @@
 """The whole pipeline on toy data: Dữ liệu → Mô hình → Huấn luyện → Đánh giá → Lưới → Báo cáo."""
 
-import gzip
 from functools import partial
 
-import numpy as np
 import pytest
 from addgraph_reproduction.experiments import grid_configs, run_experiment, run_grid
 from addgraph_reproduction.report import load_results, report_runs, rq1_table, rq2_table
 from sklearn.metrics import roc_auc_score
 
-N_NODES = 200
-N_EDGES = 2000
 P = 0.05
 UNTRAINED_LOSS = 0.6 * 1000
-
-
-@pytest.fixture
-def toy_data_dir(tmp_path):
-    """A data directory whose btc_alpha file is a random graph in the raw SNAP format.
-
-    2000 Edges give one train and one test snapshot of 1000, the btc_alpha snapshot size.
-    """
-    rng = np.random.default_rng(0)
-    pairs = np.stack(np.triu_indices(N_NODES, k=1), axis=1) + 1
-    edges = rng.permutation(pairs)[:N_EDGES]
-    data_dir = tmp_path / "data"
-    data_dir.mkdir()
-    with gzip.open(data_dir / "soc-sign-bitcoinalpha.csv.gz", "wt") as f:
-        for time, (source, target) in enumerate(edges):
-            f.write(f"{source},{target},1,{time}\n")
-    return data_dir
 
 
 def test_grid_on_toy_data_fills_the_rq1_and_rq2_tables(toy_data_dir, tmp_path):

@@ -639,6 +639,6 @@ Từ đó, báo cáo đề xuất bốn hướng tiếp theo:
 
 [^notebook]: Notebook thực nghiệm của báo cáo, mở trên Google Colab: https://colab.research.google.com/github/anthinh-io/bitcoin-temporal-gnn/blob/master/notebooks/addgraph_reproduction.ipynb
 
-[^sigmoid]: Bài AddGraph in $\sigma(x) = 1 / (1 + e^x)$, hàm giảm khi $x$ tăng, trái với ý nghĩa của Anomaly score. Báo cáo dùng dạng chuẩn $1 / (1 + e^{-x})$.
+[^sigmoid]: Bài AddGraph in σ(x) = 1 / (1 + eˣ), hàm giảm khi x tăng, trái với ý nghĩa của Anomaly score. Báo cáo dùng dạng chuẩn 1 / (1 + e⁻ˣ).
 
 [^margin]: Phần mã giả của bài AddGraph in dấu cộng trước điểm của Negative sample, còn công thức và lời giải thích trong bài dùng dấu trừ. Báo cáo dùng dấu trừ.

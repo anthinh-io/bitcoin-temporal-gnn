@@ -8,7 +8,9 @@ Temporal GNN with attention for edge and node anomaly detection with motif-aware
 
 ## Requirements
 
-- Python 3.14 (see `.python-version`)
+- Python 3.14 for local work (see `.python-version`); the `addgraph-reproduction` package supports Python 3.12 or later, so it also installs on Colab.
+- Run `uv sync` at the repo root. It installs `addgraph-reproduction` in editable mode, plus torch and torch_geometric for the tests and the notebook.
+- Run the offline tests with `uv run pytest -m "not network and not gpu"`.
 
 ## License
 

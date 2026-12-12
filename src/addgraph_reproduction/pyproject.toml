@@ -1,0 +1,13 @@
+[project]
+name = "addgraph-reproduction"
+version = "0.1.0"
+description = "AddGraph reproduction on Bitcoin-Alpha and Bitcoin-OTC, data pipeline ported from TADDY."
+requires-python = ">=3.12"
+dependencies = ["numpy", "scikit-learn", "scipy"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

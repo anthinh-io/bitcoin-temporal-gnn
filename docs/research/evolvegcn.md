@@ -45,6 +45,16 @@ Trang PDF 3–5. Báo cáo đánh số biểu diễn sau lớp l là Z^(l), nên
 | Thực nghiệm có Bitcoin-OTC và Bitcoin-Alpha. | "BC-OTC is a whotrusts-whom network of bitcoin users trading on the platform"; "BC-Alpha is created in the same manner as is BC-OTC" | 5 |
 | Hai tập này dùng cho dự đoán liên kết và phân loại cạnh. | "Three data sets are used for experimentation for this task: BC-OTC, BC-Alpha, and Reddit." (phân loại cạnh); Bảng 2 có cột BC-OTC và BC-Alpha (dự đoán liên kết) | 6, 7 |
 
+## Điểm mạnh, điểm yếu và khoảng trống
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Mạnh: node không cần có mặt trong toàn bộ thời gian. | "it handles more flexibly dynamic data, because a node does not need to be present all time around" | 8 |
+| Mạnh: phân loại cạnh trên cả hai mạng Bitcoin tốt hơn GCN và GCN-GRU. | "In all cases, the two EvolveGCN versions outperform GCN and GCN-GRU." | 7 |
+| Yếu: dự đoán liên kết trên hai mạng Bitcoin kém các phương pháp dựa trên autoencoder. | "For BC-OTC and BC-Alpha, EvolveGCN also outperforms the two GCN related baselines, but it is inferior to DynGEM and dyngraph2vec." | 7 |
+| Yếu: giảm chất lượng khi có sự kiện mới chưa từng học. | "Even dynamic models are not able to perform reliably, because the emerging event has not been learned." (mọi phương pháp, tập Elliptic) | 7 |
+| Khoảng trống: không có trạng thái riêng của từng node theo thời gian, không chấm điểm bất thường cho Edge. | Nhận xét từ mục 3 và mục 4 của bài. | 3–7 |
+
 ## Lưu ý
 
 - Không bài toán nào trong ba bài toán trên là phát hiện Edge anomaly bằng Injected anomaly. Đây là nhận xét khi đọc mục 4.2 của bài, bài không tự nêu điều này.

@@ -72,6 +72,16 @@ Bảng 2 của bài, trang PDF 6, AUC:
 
 Bài không nêu kích thước Snapshot, số lần chạy hay độ lệch chuẩn cho bảng này.
 
+## Điểm mạnh, điểm yếu và khoảng trống
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Mạnh: hơn cả bốn mốc trên sáu tập dữ liệu. | "StrGNN outperforms all four baseline methods on all the benchmark datasets" | 5 |
+| Mạnh: được thử trên mạng doanh nghiệp thật với các cuộc tấn công do người thí nghiệm thực hiện ("by executing 9 different types of attacks"), ngoài Injected anomaly. | "we apply it to detect malware attacks in the enterprise environment"; "82 attack records"; AUC 0,99 ở Bảng 3 | 6 |
+| Yếu: mở rộng đồ thị con tốn thêm nhiều chi phí mà kết quả gần như không đổi. | "StrGNN with 2-hop or 3-hop subgraph achieves similar performance as 1-hop but requiring way more computational cost." | 5 |
+| Yếu: phải trích một đồ thị con cho từng Edge ở từng Snapshot của cửa sổ. | Nhận xét từ "ESG extracts a h-hop enclosing subgraph centered on the target edge from each graph snapshot." Bài không báo cáo thời gian chạy. | 2 |
+| Khoảng trống: không có attention, và không có phép thử riêng cho đóng góp của GRU. | Nhận xét khi đọc mục 4: bài chỉ khảo sát h, w và tỉ lệ huấn luyện. | 5–6 |
+
 ## Lưu ý
 
 - AddGraph không nằm trong bốn mốc so sánh.

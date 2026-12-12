@@ -28,6 +28,16 @@ Ghi chú này là nguồn cho phần AddGraph ở mục Công trình liên quan 
 | Không có phép thử riêng cho đóng góp của attention: phần khảo sát chỉ đổi số lớp, số chiều và tỉ lệ huấn luyện. | "including L for the total number of layers in GCN, d for the size of dimension of hidden state, and the training ratio of the entire dataset" | 4424 |
 | Kết quả có thể giảm khi xuất hiện nhiều node mới. | "The decline on the last snapshot may be due to the fact that too many new nodes emerge in the test phase, which are not processed before." | 4424 |
 
+## Điểm mạnh và điểm yếu
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Mạnh: hơn các mốc trên gần như mọi Snapshot. | "AddGraph beats baselines on almost all snapshots except the last one in Digg" | 4424 |
+| Mạnh: học biểu diễn và chấm điểm trong một mô hình. | Xem "end-to-end semi-supervised learning model" ở trên. | 4421 |
+| Yếu: nhiều lớp GCN đưa vào thông tin không cần thiết. | "When there are too many layers, GCN may capture useless information of remote neighbors, which reduces the accuracy of the framework." | 4424 |
+| Yếu: chỉ được đánh giá bằng Injected anomaly. | "the ground-truth for the test phase is difficult to obtain" | 4423 |
+| Không nêu số lần chạy hay độ lệch chuẩn. | Nhận xét khi đọc mục 4 của bài. | 4423–4425 |
+
 ## Số AddGraph trên Bitcoin do bài khác công bố
 
 Bài TADDY (Liu và cộng sự, arXiv:2106.09876v2, `papers/2106.09876v2.pdf`), Bảng 3, trang PDF 10, dòng AddGraph, AUC:
@@ -65,7 +75,7 @@ Hai chi tiết bài không nêu rõ, báo cáo ghi theo cách đã chạy:
 
 ## So mô hình đã chạy với bài
 
-Bảng này là nguồn cho các ô "Ghi chú cài đặt" trong báo cáo. "Không nêu" nghĩa là không tìm thấy trong bài.
+Bảng này là nguồn cho bảng "Khác biệt so với bài AddGraph" trong báo cáo, và giữ cả những điểm báo cáo không đưa vào bảng. "Không nêu" nghĩa là không tìm thấy trong bài.
 
 | Điểm | Bài AddGraph | Mô hình đã chạy | Loại |
 |---|---|---|---|
@@ -89,6 +99,26 @@ Bài không ghi đơn vị của kích thước Snapshot. Báo cáo hiểu là s
 
 - Digg: 85.155 Edge, nửa sau cộng 5% Injected anomaly, chia cho 6.000 được khoảng 7,5. Hình có 7 Snapshot.
 - UCI Message: 13.838 Edge, tính tương tự với 1.000 được khoảng 7,3. Hình chỉ có 6 Snapshot.
+
+## Lý do của từng lựa chọn
+
+Báo cáo chỉ giữ lý do của những điểm có trong bảng khác biệt.
+
+- **Cắt Snapshot theo số Edge:** mức hoạt động của hai mạng Bitcoin rất không đều. Trên Bitcoin-Alpha, tháng 6/2011 có 2.424 Rating, cả năm 2015 có 362. Kích thước 1.000 và 2.000 lấy theo mã nguồn của TADDY.
+- **H^0 cố định:** nếu H^0 được học, node chỉ có ở tập kiểm tra sẽ có vector chưa từng được học. H^0 không phải tham số được học, nên không nằm trong phần điều chuẩn L2, như trong bài.
+- **Dropout 0:** với tỉ lệ 0,2, mô hình dựa vào nhiễu do dropout để tách Edge thật khỏi Negative sample. Tín hiệu đó mất khi tắt dropout lúc kiểm tra. Bằng chứng chi tiết có một seed.
+- **Hàm kích hoạt:** ReLU sau mọi lớp GCN, kể cả lớp cuối, như bài.
+- **Cửa sổ 3:** cần ít nhất 2 Snapshot để có gì mà chọn lọc; tập huấn luyện Bitcoin-OTC chỉ có 5 Snapshot. Giá trị 3 không được tinh chỉnh. Vị trí thiếu điền bằng H^0 để công thức dùng được từ Snapshot đầu.
+- **GRU:** chỉ hai cổng có bias, như bài.
+- **Không lần ngược qua Snapshot:** mỗi Snapshot có một lần cập nhật riêng, và chi phí mỗi bước không tăng theo độ dài chuỗi.
+- **Trọng số của Edge bằng 1:** Rating có điểm, nhưng Edge anomaly được định nghĩa theo cấu trúc, không theo mức độ tin cậy.
+- **Thay đầu có bậc cao:** một nửa số người dùng nhận không quá 2 Rating, người nhận nhiều nhất có hàng trăm. Thay đầu có bậc cao giữ lại đầu ít Edge, nên node ít hoạt động cũng có mặt trong Negative sample.
+- **Node thay thế lấy trong các node đã xuất hiện:** node chưa xuất hiện chỉ có trạng thái ban đầu nên có thể bị nhận ra quá dễ.
+- **Loại mẫu trùng với mọi Snapshot trước:** một quan hệ từng có thật không nên làm ví dụ đối chiếu. Mẫu trùng được chọn lại node thay thế.
+- **Adam:** tự điều chỉnh bước cập nhật cho từng tham số; một lần cập nhật mỗi Snapshot.
+- **Dừng ở 100 epoch:** để các lần chạy so sánh được với nhau; không có tập riêng để chọn thời điểm dừng.
+- **Loại cặp chỉ khi kiểm tra:** tập huấn luyện được giả định là sạch.
+- **Chấm trước, cập nhật sau:** điểm của một Edge không bị ảnh hưởng bởi việc đã học từ chính Edge đó. Nhãn của Injected anomaly chỉ dùng để đo kết quả.
 
 ## Lưu ý
 

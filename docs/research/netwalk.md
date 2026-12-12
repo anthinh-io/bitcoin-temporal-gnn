@@ -52,6 +52,17 @@ Báo cáo gộp hệ số 1/2 của sai số khôi phục vào J_rec, và mô t�
 | AddGraph dùng NetWalk làm mốc so sánh và làm theo cách tiêm này. | "we follow the approach used in [Yu et al., 2018] to inject anomalous edges into two datasets"; "We compare AddGraph with three anomaly detection methods", trong đó có NetWalk | AddGraph, 4423 (`papers/0614.pdf`) |
 | StrGNN dùng NetWalk làm mốc so sánh và làm theo cách tiêm này. | Xem `strgnn.md`, phần "Dữ liệu và cách đánh giá". | StrGNN, PDF 5 |
 
+## Điểm mạnh, điểm yếu và khoảng trống
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Mạnh: sinh bước đi nhanh hơn bản lưu toàn bộ mạng, AUC không giảm (chỉ đo trên UCI Messages với 5% bất thường). | "the average AUC score of NetWalk is 0.7329 which is higher than NetWalks (0.7307)"; "the walk generation time of NetWalks is 5.0 to 10.2 times longer than NetWalk" | 2679 |
+| Mạnh: AUC cao hơn mọi mốc trên bốn tập dữ liệu. | "NetWalk obtains a higher AUC than other baselines on all datasets" | 2679 |
+| Yếu: không phân biệt được bất thường với khởi đầu của một cụm mới. | "1) the vertex or edge corresponds to an anomaly; 2) the vertex or edge marks the start of a new cluster in the network stream. It is difficult to distinguish these two cases unless we receive more streaming data afterwards." | 2677 |
+| Yếu: bước đi dài làm giảm AUC vì buộc mọi node trên bước đi giống nhau. | "which is too restrictive for longer walks" | 2680 |
+| Khoảng trống: học biểu diễn và chấm điểm là hai bước rời nhau. | "two-phases clustering" (AddGraph nói về NetWalk, `papers/0614.pdf`) | AddGraph, 4421 |
+| Khoảng trống: chưa nắm bắt hành vi dài hạn và ngắn hạn của node. | "they cannot capture the long-term and short-term patterns of nodes" (AddGraph nói về CAD và NetWalk) | AddGraph, 4420 |
+
 ## Lưu ý
 
 - NetWalk dẫn cách tiêm từ tài liệu [7] của bài. Báo cáo gọi đây là quy trình "theo NetWalk" vì AddGraph và StrGNN đều trích NetWalk cho bước này.

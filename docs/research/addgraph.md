@@ -1,0 +1,44 @@
+# AddGraph: ghi chú đọc
+
+Ghi chú này là nguồn cho phần AddGraph ở mục Công trình liên quan trong báo cáo `docs/attention-temporal-gcn.md`. Mỗi khẳng định trong báo cáo có một dòng ở bảng bên dưới.
+
+- **Bài:** Zheng và cộng sự, "AddGraph: Anomaly Detection in Dynamic Graph Using Attention-based Temporal GCN", IJCAI-19.
+- **PDF:** `papers/0614.pdf`. Số trang là số trang in trên bài (4419–4425).
+
+## Đối tượng, bài toán và ý tưởng chính
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Đối tượng là Edge anomaly trong đồ thị động. | "The goal of this paper is to detect anomalous edges" | 4421 |
+| Động cơ: các phương pháp trước chưa nắm bắt được cả hành vi dài hạn lẫn ngắn hạn của node. | "they cannot capture the long-term and short-term patterns of nodes" (nói về CAD và NetWalk) | 4420 |
+| Ý tưởng chính: kết hợp trạng thái ẩn cho hành vi dài hạn với thông tin cửa sổ cho hành vi ngắn hạn. | "using an extended temporal GCN with an attention-based GRU, which can combines the hidden states for long-term behavior patterns and the window information containing the short-term patterns of the nodes" | 4420 |
+| Học biểu diễn và chấm điểm trong một mô hình, thay vì hai bước rồi phân cụm. | "we build an end-to-end semi-supervised learning model to detect anomalous edges rather than two-phases clustering" | 4421 |
+| Không dùng nhãn bất thường, giả định Edge lúc huấn luyện là bình thường. | "We do not need the labelled data for anomaly in the training phase, but assume that all edges in sets at the initial timestamps are normal" | 4421 |
+
+## Dữ liệu và khoảng trống
+
+| Khẳng định | Trích nguyên văn | Trang |
+|---|---|---|
+| Chỉ thử trên UCI Message và Digg, không có Bitcoin. | "We evaluate our framework on two datasets and the details of these two datasets are shown in Table 2." (Bảng 2: UCI Message, Digg) | 4423 |
+| UCI Message là mạng tin nhắn giữa các sinh viên. | "UCI Message is a directed network containing messages among an online community at University of California, Irvine." Chi tiết "sinh viên" lấy từ bài NetWalk: "an online community of students at the University of California, Irvine". | 4423; NetWalk, 2678 |
+| Digg là mạng trả lời bình luận trên trang tin tức. | "Digg is a response network of Digg, a social news site." | 4423 |
+| Dùng NetWalk làm mốc so sánh. | "We compare AddGraph with three anomaly detection methods." Ba mốc: GOutlier, CM-Sketch, NetWalk. | 4423 |
+| Làm theo cách tiêm của NetWalk. | "we follow the approach used in [Yu et al., 2018] to inject anomalous edges into two datasets" | 4423 |
+| Bài cho rằng attention giúp mô hình nhận ra thay đổi trong cửa sổ. | "The attention mechanism enables our framework to notice the changes of nodes during the window period." | 4424 |
+| Không có phép thử riêng cho đóng góp của attention: phần khảo sát chỉ đổi số lớp, số chiều và tỉ lệ huấn luyện. | "including L for the total number of layers in GCN, d for the size of dimension of hidden state, and the training ratio of the entire dataset" | 4424 |
+| Kết quả có thể giảm khi xuất hiện nhiều node mới. | "The decline on the last snapshot may be due to the fact that too many new nodes emerge in the test phase, which are not processed before." | 4424 |
+
+## Số AddGraph trên Bitcoin do bài khác công bố
+
+Bài TADDY (Liu và cộng sự, arXiv:2106.09876v2, `papers/2106.09876v2.pdf`), Bảng 3, trang PDF 10, dòng AddGraph, AUC:
+
+| Tập dữ liệu | 1% | 5% | 10% |
+|---|---|---|---|
+| Bitcoin-Alpha | 0,8665 | 0,8403 | 0,8498 |
+| Bitcoin-OTC | 0,8352 | 0,8455 | 0,8592 |
+
+Bài TADDY không nêu bản cài đặt, số seed hay số epoch đã dùng cho dòng này (phần thiết lập thực nghiệm, mục 5.1 của bài). Bài có nêu kích thước Snapshot: 2.000 Edge cho Bitcoin-Alpha và 1.000 Edge cho Bitcoin-OTC, ngược với thực nghiệm của báo cáo.
+
+## Lưu ý
+
+- "Không có phép thử riêng cho attention" là nhận xét khi đọc toàn bộ mục 4 của bài, bài không tự nêu điều này. Thí nghiệm trên đồ thị không có thời gian dùng "a simplified version without window information" (trang 4423), nhưng không so với bản đầy đủ trên cùng một thiết lập.

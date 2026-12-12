@@ -187,7 +187,7 @@ def run_experiment(config, device=None, deterministic=True, data_dir=DATA_DIR):
 
     With `deterministic` (the default) torch picks only deterministic kernels, so on a GPU the
     same config and seed give the same row (issue #20); `deterministic` in the row records
-    whether that mode was on. Section 8 passes False to measure the GPU spread without it.
+    whether that mode was on. The diagnosis passes False to measure the GPU spread without it.
     """
     if config.neg_per_edge != 1:
         raise NotImplementedError(f"only 1 Negative sample per Edge, got {config.neg_per_edge}")

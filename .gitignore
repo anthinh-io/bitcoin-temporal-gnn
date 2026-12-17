@@ -227,3 +227,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data and colab exec outputs
+data/
+*_output.ipynb

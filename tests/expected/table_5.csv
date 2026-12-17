@@ -1,0 +1,12 @@
+Hyperparameter,Value
+"GCN layers, L",3
+"Hidden state size, d",100
+"Window size, ω",3
+"Score function, β and μ",1.0 and 0.3
+"Margin, γ",0.6
+"L2 regularization, λ",5e-07
+Dropout,0
+Negative samples per real edge,1
+Optimizer,Adam
+Learning rate,0.001
+Epochs,100

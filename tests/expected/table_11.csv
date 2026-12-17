@@ -1,0 +1,5 @@
+Dataset,Injection rate,Anomalies kept in GCN,Anomalies removed from GCN
+Bitcoin-Alpha,1%,0.6325,0.9195
+Bitcoin-Alpha,5%,0.6281,0.9263
+Bitcoin-OTC,1%,0.7050,0.8676
+Bitcoin-OTC,10%,0.7200,0.8705

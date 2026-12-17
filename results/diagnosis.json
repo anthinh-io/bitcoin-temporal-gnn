@@ -1,0 +1,100 @@
+{
+  "env": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.8.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.16.3",
+    "runtime": "local",
+    "device": "Tesla T4",
+    "cublas_workspace": ":4096:8"
+  },
+  "dropout_auc": 0.43214833386803136,
+  "diagnosis": [
+    {
+      "dataset": "btc_alpha",
+      "p": 0.01,
+      "seed": 1,
+      "with_anomalies": 0.6706101834673264,
+      "without_anomalies": 0.9486518243661101
+    },
+    {
+      "dataset": "btc_alpha",
+      "p": 0.01,
+      "seed": 2,
+      "with_anomalies": 0.567349170602983,
+      "without_anomalies": 0.8355853454026125
+    },
+    {
+      "dataset": "btc_alpha",
+      "p": 0.01,
+      "seed": 3,
+      "with_anomalies": 0.6596701649175412,
+      "without_anomalies": 0.9741133617291773
+    },
+    {
+      "dataset": "btc_alpha",
+      "p": 0.05,
+      "seed": 1,
+      "with_anomalies": 0.6890290620604105,
+      "without_anomalies": 0.9460576520723513
+    },
+    {
+      "dataset": "btc_alpha",
+      "p": 0.05,
+      "seed": 2,
+      "with_anomalies": 0.5497351258563197,
+      "without_anomalies": 0.8584976156597576
+    },
+    {
+      "dataset": "btc_alpha",
+      "p": 0.05,
+      "seed": 3,
+      "with_anomalies": 0.6456292012015898,
+      "without_anomalies": 0.9744441189214852
+    },
+    {
+      "dataset": "btc_otc",
+      "p": 0.01,
+      "seed": 1,
+      "with_anomalies": 0.7367485852440286,
+      "without_anomalies": 0.9086192513084832
+    },
+    {
+      "dataset": "btc_otc",
+      "p": 0.01,
+      "seed": 2,
+      "with_anomalies": 0.5926717171717172,
+      "without_anomalies": 0.7133671717171718
+    },
+    {
+      "dataset": "btc_otc",
+      "p": 0.01,
+      "seed": 3,
+      "with_anomalies": 0.7854711318344645,
+      "without_anomalies": 0.9808576178623368
+    },
+    {
+      "dataset": "btc_otc",
+      "p": 0.1,
+      "seed": 1,
+      "with_anomalies": 0.7514429603705125,
+      "without_anomalies": 0.881191078504461
+    },
+    {
+      "dataset": "btc_otc",
+      "p": 0.1,
+      "seed": 2,
+      "with_anomalies": 0.6079070693144321,
+      "without_anomalies": 0.7559485561471749
+    },
+    {
+      "dataset": "btc_otc",
+      "p": 0.1,
+      "seed": 3,
+      "with_anomalies": 0.8005617091596335,
+      "without_anomalies": 0.9743872476389813
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Case,Edge,Snapshot,Rank in snapshot,Earlier real edges,Common neighbors
+Hit,"(1909, 3623)",11,0.9918,8 and 49,0
+Miss,"(60, 2255)",10,0.2645,9 and 9,0

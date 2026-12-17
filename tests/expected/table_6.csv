@@ -1,0 +1,7 @@
+Dataset,Injection rate,This work,NetWalk,StrGNN
+Bitcoin-Alpha,1%,0.6102 ± 0.0841,0.8385,0.8574
+Bitcoin-Alpha,5%,0.5972 ± 0.0783,0.8357,0.8667
+Bitcoin-Alpha,10%,0.5968 ± 0.0962,0.8350,0.8627
+Bitcoin-OTC,1%,0.7023 ± 0.1520,0.7785,0.9012
+Bitcoin-OTC,5%,0.7192 ± 0.1621,0.7694,0.8775
+Bitcoin-OTC,10%,0.7089 ± 0.1682,0.7534,0.8836
